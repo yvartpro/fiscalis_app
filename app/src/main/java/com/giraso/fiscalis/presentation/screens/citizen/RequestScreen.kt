@@ -26,6 +26,7 @@ import com.giraso.fiscalis.presentation.CitizenViewModel
 import com.giraso.fiscalis.presentation.components.DatePickerInput
 import com.giraso.fiscalis.presentation.components.PrimaryButton
 import com.giraso.fiscalis.presentation.components.TextInput
+import com.giraso.fiscalis.utils.ConversionUtils
 import androidx.core.net.toUri
 
 @Composable
@@ -36,7 +37,11 @@ fun RequestScreen(
     onSubmitted: (String) -> Unit = {}
 ) {
     val applicationState by viewModel.applicationState.collectAsState()
+    val rate by viewModel.rate.collectAsState()
     val fieldValues = remember(document.code) { mutableStateMapOf<String, String>() }
+
+    val bifAmount = rate?.let { ConversionUtils.satsToBif(document.sats, it) }
+    val displayPrice = if (bifAmount != null) "${ConversionUtils.formatBif(bifAmount)} BIF" else "${document.sats} Sats"
 
     val handleClose = {
         viewModel.resetApplicationState()
@@ -53,7 +58,7 @@ fun RequestScreen(
         item {
             TextButton(onClick = handleClose) { Text("Retour aux documents") }
             Text(document.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("${document.sats} BIF", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            Text(displayPrice, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
         items(document.formFields) { field ->
             val key = fieldKey(field)

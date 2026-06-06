@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.giraso.fiscalis.domain.model.GovernmentDocument
 import com.giraso.fiscalis.presentation.CitizenViewModel
+import com.giraso.fiscalis.utils.ConversionUtils
 
 @Composable
 fun DocumentsScreen(
@@ -44,6 +45,7 @@ fun DocumentsScreen(
 ) {
     val documentsState by viewModel.documentsState.collectAsState()
     val applicationState by viewModel.applicationState.collectAsState()
+    val rate by viewModel.rate.collectAsState()
     var selected by remember { mutableStateOf<GovernmentDocument?>(null) }
 
     LaunchedEffect(Unit) { viewModel.loadDocuments() }
@@ -69,14 +71,16 @@ fun DocumentsScreen(
         documentsState.error != null -> RetrySurface(documentsState.error ?: "Erreur", viewModel::loadDocuments)
         else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(documentsState.data.orEmpty()) { document ->
-                DocumentCard(document = document, onClick = { selected = document })
+                DocumentCard(document = document, rate = rate, onClick = { selected = document })
             }
         }
     }
 }
 
 @Composable
-private fun DocumentCard(document: GovernmentDocument, onClick: () -> Unit) {
+private fun DocumentCard(document: GovernmentDocument, rate: Double?, onClick: () -> Unit) {
+    val bifAmount = rate?.let { ConversionUtils.satsToBif(document.sats, it) }
+    val displayPrice = if (bifAmount != null) "${ConversionUtils.formatBif(bifAmount)} BIF" else "${document.sats} Sats"
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(8.dp),
@@ -106,7 +110,7 @@ private fun DocumentCard(document: GovernmentDocument, onClick: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text("${document.sats} BIF", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            Text(displayPrice, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         }
     }
 }

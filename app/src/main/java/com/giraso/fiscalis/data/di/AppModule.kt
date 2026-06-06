@@ -35,6 +35,6 @@ val appModule = module {
     single<ExchangeRepository> { ExchangeRepositoryImpl(get()) }
 
     viewModel { ToastViewModel() }
-    viewModel { CitizenViewModel(get()) }
+    viewModel { CitizenViewModel(get(), get()) }
     viewModel { ExchangeViewModel(get()) }
 }

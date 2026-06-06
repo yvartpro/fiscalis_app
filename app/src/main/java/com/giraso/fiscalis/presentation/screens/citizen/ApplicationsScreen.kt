@@ -26,10 +26,12 @@ import androidx.compose.ui.unit.dp
 import com.giraso.fiscalis.domain.model.CitizenApplication
 import com.giraso.fiscalis.presentation.CitizenViewModel
 import com.giraso.fiscalis.presentation.components.PrimaryButton
+import com.giraso.fiscalis.utils.ConversionUtils
 
 @Composable
 fun ApplicationsScreen(viewModel: CitizenViewModel, onOpenReceipt: (String) -> Unit = {}) {
     val applicationsState by viewModel.applicationsState.collectAsState()
+    val rate by viewModel.rate.collectAsState()
     val context = LocalContext.current
 
     when {
@@ -40,6 +42,7 @@ fun ApplicationsScreen(viewModel: CitizenViewModel, onOpenReceipt: (String) -> U
             items(applicationsState.data.orEmpty()) { app ->
                 ApplicationCard(
                     application = app,
+                    rate = rate,
                     onClick = {
                         val status = app.displayStatus
                         if (status != "PAID" && status != "READY" && status != "DELIVERED") {
@@ -56,7 +59,15 @@ fun ApplicationsScreen(viewModel: CitizenViewModel, onOpenReceipt: (String) -> U
 }
 
 @Composable
-private fun ApplicationCard(application: CitizenApplication, onClick: () -> Unit = {}, onDownload: () -> Unit) {
+private fun ApplicationCard(
+    application: CitizenApplication,
+    rate: Double?,
+    onClick: () -> Unit = {},
+    onDownload: () -> Unit
+) {
+    val bifAmount = rate?.let { ConversionUtils.satsToBif(application.totalSats, it) }
+    val displayPrice = if (bifAmount != null) "${ConversionUtils.formatBif(bifAmount)} BIF" else "${application.totalSats} Sats"
+
     Card(shape = RoundedCornerShape(8.dp), onClick = onClick) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -65,7 +76,7 @@ private fun ApplicationCard(application: CitizenApplication, onClick: () -> Unit
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(application.receipt, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text("•", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("${application.totalSats} Sats", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        Text(displayPrice, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                     }
                 }
                 StatusBadge(application.displayStatus)

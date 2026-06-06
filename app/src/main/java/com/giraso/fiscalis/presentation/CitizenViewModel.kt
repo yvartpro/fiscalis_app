@@ -3,6 +3,7 @@ package com.giraso.fiscalis.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.giraso.fiscalis.data.repository.CitizenRepository
+import com.giraso.fiscalis.data.repository.ExchangeRepository
 import com.giraso.fiscalis.domain.ApiResponse
 import com.giraso.fiscalis.domain.model.CreateApplicationPayload
 import com.giraso.fiscalis.domain.model.CitizenApplication
@@ -20,9 +21,13 @@ import kotlinx.serialization.json.buildJsonObject
 
 class CitizenViewModel(
     private val repository: CitizenRepository,
+    private val exchangeRepository: ExchangeRepository,
 ) : ViewModel() {
     private val _isAuthenticated = MutableStateFlow(repository.hasSession())
     val isAuthenticated: StateFlow<Boolean> = _isAuthenticated
+
+    private val _rate = MutableStateFlow<Double?>(null)
+    val rate: StateFlow<Double?> = _rate
 
     private val _authState = MutableStateFlow(UiState<Unit>())
     val authState: StateFlow<UiState<Unit>> = _authState
@@ -45,9 +50,20 @@ class CitizenViewModel(
     private var paymentPoll: Job? = null
 
     init {
+        fetchRate()
         if (repository.hasSession()) {
             loadDocuments()
             loadApplications()
+        }
+    }
+
+    fun fetchRate() {
+        viewModelScope.launch {
+            try {
+                _rate.value = exchangeRepository.getBifRate()
+            } catch (e: Exception) {
+                Logger.e("RATE", "Failed to fetch rate", e)
+            }
         }
     }
 
