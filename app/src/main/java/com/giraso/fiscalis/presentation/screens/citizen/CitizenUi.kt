@@ -24,14 +24,14 @@ import com.giraso.fiscalis.presentation.components.SecondaryButton
 
 @Composable
 fun StatusBadge(status: String) {
-    val color = when (status) {
+    val color = when (status.uppercase()) {
         "PAID", "READY", "DELIVERED" -> MaterialTheme.colorScheme.primary
         "PROCESSING" -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.secondary
     }
     Surface(color = color.copy(alpha = 0.12f), contentColor = color, shape = RoundedCornerShape(50)) {
         Text(
-            text = status,
+            text = status.uppercase(),
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             style = MaterialTheme.typography.labelSmall,
         )

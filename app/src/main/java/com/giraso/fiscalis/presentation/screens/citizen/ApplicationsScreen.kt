@@ -56,13 +56,18 @@ private fun ApplicationCard(application: CitizenApplication, onDownload: () -> U
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(application.displayName, fontWeight = FontWeight.SemiBold)
-                    Text(application.receipt, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(application.receipt, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("•", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("${application.totalSats} Sats", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
                 }
                 StatusBadge(application.status)
             }
-            if (application.status == "READY" || application.status == "ready") {
+            val statusUpper = application.status.uppercase()
+            if (statusUpper == "PAID" || statusUpper == "READY" || statusUpper == "DELIVERED") {
                 PrimaryButton(
-                    text = "Telecharger",
+                    text = "Télécharger Quittance",
                     icon = Icons.Default.Download,
                     onClick = onDownload,
                     modifier = Modifier.fillMaxWidth(),

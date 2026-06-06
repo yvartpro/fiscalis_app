@@ -44,29 +44,29 @@ class AppClient(private val client: HttpClient, private val baseUrl: String) {
             bearer(token)
         }.body()
 
-    suspend fun createApplication(token: String?, request: CreateApplicationRequest): ApiResponse<CreateApplicationPayload> {
-        Logger.d("CREATE_APP", "Request: $request")
-        val resp = client.post("$baseUrl/applications") {
+    suspend fun createApplication(token: String?, request: CreateApplicationRequest): ApiResponse<CreateApplicationPayload> =
+        client.post("$baseUrl/applications") {
             bearer(token)
             contentType(ContentType.Application.Json)
             setBody(request)
-        }
-        val r = resp.bodyAsText()
-        Logger.d("CREATE_APP", "Response Body: $r")
-        return resp.body()
-    }
+        }.body()
 
     suspend fun paymentStatus(token: String?, uuid: String): ApiResponse<PaymentStatusPayload> =
         client.get("$baseUrl/applications/$uuid/payment-status") {
             bearer(token)
         }.body()
 
-    suspend fun userApplications(token: String?): ApiResponse<UserApplicationsPayload> =
-        client.get("$baseUrl/applications/user") {
+    suspend fun userApplications(token: String?): ApiResponse<UserApplicationsPayload> {
+        val resp = client.get("$baseUrl/applications") {
             bearer(token)
-        }.body()
+        }
 
-    fun downloadUrl(uuid: String): String = "$baseUrl/applications/$uuid/download"
+        val r = resp.bodyAsText()
+        Logger.d("APLICAtionS", r)
+        return resp.body()
+    }
+
+    fun downloadUrl(uuid: String): String = "$baseUrl/applications/$uuid/quittance"
 
     suspend fun createInvoice(request: InvoiceRequest): InvoiceRecord =
         client.post("$baseUrl/api/invoice") {

@@ -35,6 +35,13 @@ fun RequestScreen(document: GovernmentDocument, viewModel: CitizenViewModel, onC
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
 
+    androidx.compose.runtime.LaunchedEffect(paymentStatus) {
+        if (paymentStatus?.uppercase() == "PAID") {
+            kotlinx.coroutines.delay(2000)
+            onClose()
+        }
+    }
+
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             TextButton(onClick = onClose) { Text("Retour aux documents") }

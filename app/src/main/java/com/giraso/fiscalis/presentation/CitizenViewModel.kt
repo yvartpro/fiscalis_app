@@ -95,9 +95,9 @@ class CitizenViewModel(
                 repository.paymentStatus(uuid).fold(
                     onSuccess = { response ->
                         if (response.success) {
-                            val status = response.data?.status
+                            val status = response.data?.status?.uppercase()
                             _paymentStatus.value = status
-                            if (status == "PAID" || status == "ready" || status == "READY") {
+                            if (status == "PAID" || status == "READY") {
                                 loadApplications()
                                 break
                             }
