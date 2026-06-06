@@ -26,6 +26,7 @@ import com.giraso.fiscalis.domain.model.GovernmentDocument
 import com.giraso.fiscalis.presentation.CitizenViewModel
 import com.giraso.fiscalis.presentation.components.PrimaryButton
 import com.giraso.fiscalis.presentation.components.TextInput
+import androidx.core.net.toUri
 
 @Composable
 fun RequestScreen(document: GovernmentDocument, viewModel: CitizenViewModel, onClose: () -> Unit) {
@@ -75,7 +76,8 @@ fun RequestScreen(document: GovernmentDocument, viewModel: CitizenViewModel, onC
                     status = paymentStatus ?: app.status,
                     onCopy = { clipboard.setText(AnnotatedString(app.invoice)) },
                     onOpenWallet = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("lightning:${app.invoice}")))
+                        context.startActivity(Intent(Intent.ACTION_VIEW,
+                            "lightning:${app.invoice}".toUri()))
                     },
                 )
             }
