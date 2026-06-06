@@ -3,6 +3,7 @@ package com.giraso.fiscalis.presentation.screens.citizen
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -54,7 +55,7 @@ fun RequestScreen(
         }
     }
 
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(horizontal = 16.dp)) {
         item {
             TextButton(onClick = handleClose) { Text("Retour aux documents") }
             Text(document.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)

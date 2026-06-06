@@ -67,44 +67,6 @@ fun DashboardScreen(
             }
         }
 
-        // Quick Stats / Summary Card
-        item {
-            val pendingCount = applicationsState.data?.count { it.displayStatus == "PENDING_PAYMENT" || it.displayStatus == "PENDING" } ?: 0
-            
-            FiscalisCard(
-                containerColor = MaterialTheme.colorScheme.primary,
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(24.dp)
-                ) {
-                    Text(
-                        text = "Demandes en cours",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                    Text(
-                        text = "$pendingCount",
-                        style = MaterialTheme.typography.displayMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color.White
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    if (pendingCount > 0) {
-                        Button(
-                            onClick = onViewApplications,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.White,
-                                contentColor = DeepBlue
-                            ),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Voir les détails", fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
-        }
 
         // Quick Actions Grid
         item {
@@ -116,7 +78,7 @@ fun DashboardScreen(
                 QuickActionCard(
                     icon = Icons.Default.AddBox,
                     title = "Nouvelle\nDemande",
-                    containerColor = SoftTeal,
+                    containerColor = SoftTeal.copy(alpha = 0.7f),
                     contentColor = ModernTealDark,
                     modifier = Modifier.weight(1f),
                     onClick = onStartRequest
@@ -124,7 +86,7 @@ fun DashboardScreen(
                 QuickActionCard(
                     icon = Icons.AutoMirrored.Filled.Article,
                     title = "Mes\nDocuments",
-                    containerColor = SoftBlue,
+                    containerColor = SoftBlue.copy(alpha = 0.7f),
                     contentColor = DeepBlue,
                     modifier = Modifier.weight(1f),
                     onClick = onViewApplications

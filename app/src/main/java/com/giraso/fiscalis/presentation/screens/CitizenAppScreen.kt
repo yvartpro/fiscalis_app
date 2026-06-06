@@ -45,7 +45,7 @@ fun CitizenAppScreen(viewModel: CitizenViewModel = koinViewModel()) {
                             Image(
                                 painter = painterResource(id = R.drawable.logo),
                                 contentDescription = "Fiscalis Logo",
-                                modifier = Modifier.size(32.dp)
+                                modifier = Modifier.size(54.dp)
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
