@@ -7,8 +7,10 @@ import kotlinx.serialization.json.JsonObject
 
 @Serializable
 data class RegisterRequest(
-    val fullname: String,
-    @SerialName("national_id") val nationalId: String,
+    @SerialName("full_name")
+    val fullName: String,
+    @SerialName("national_id")
+    val nationalId: String,
     val phone: String,
     val password: String,
 )
@@ -105,6 +107,9 @@ data class CitizenApplication(
 ) {
     @Transient
     val id: String = uuid
+
+    @Transient
+    val displayStatus: String = if (paymentStatus?.uppercase() == "EXPIRED") "EXPIRED" else status.uppercase()
 
     @Transient
     val receipt: String = receiptNumberCamel ?: receiptNumberSnake ?: ""

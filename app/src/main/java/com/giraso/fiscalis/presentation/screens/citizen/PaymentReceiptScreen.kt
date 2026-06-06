@@ -87,7 +87,7 @@ fun PaymentReceiptScreen(uuid: String, viewModel: CitizenViewModel, onClose: () 
                     
                     PaymentScreen(
                         application = payload.application,
-                        status = paymentStatus ?: payload.application.status,
+                        status = paymentStatus ?: payload.application.displayStatus,
                         invoice = invoice,
                         onCopy = { clipboard.setText(AnnotatedString(invoice)) },
                         onOpenWallet = {

@@ -24,7 +24,7 @@ import io.ktor.http.contentType
 
 class AppClient(private val client: HttpClient, private val baseUrl: String) {
     suspend fun register(request: RegisterRequest): ApiResponse<AuthPayload> =
-        client.post("$baseUrl/auth/register") {
+        client.post("$baseUrl/auth/citizen/register") {
             contentType(ContentType.Application.Json)
             setBody(request)
         }.body()
@@ -57,7 +57,7 @@ class AppClient(private val client: HttpClient, private val baseUrl: String) {
         }.body()
 
     suspend fun getReceipt(token: String?, uuid: String): ApiResponse<CreateApplicationPayload> =
-        client.get("$baseUrl/applications/${uuid}/payment-info") {
+        client.get("$baseUrl/applications/${uuid}/receipt") {
             bearer(token)
         }.body()
 

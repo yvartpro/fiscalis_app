@@ -41,7 +41,7 @@ fun ApplicationsScreen(viewModel: CitizenViewModel, onOpenReceipt: (String) -> U
                 ApplicationCard(
                     application = app,
                     onClick = {
-                        val status = app.status.uppercase()
+                        val status = app.displayStatus
                         if (status != "PAID" && status != "READY" && status != "DELIVERED") {
                             onOpenReceipt(app.uuid)
                         }
@@ -68,9 +68,9 @@ private fun ApplicationCard(application: CitizenApplication, onClick: () -> Unit
                         Text("${application.totalSats} Sats", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                     }
                 }
-                StatusBadge(application.status)
+                StatusBadge(application.displayStatus)
             }
-            val statusUpper = application.status.uppercase()
+            val statusUpper = application.displayStatus
             if (statusUpper == "PAID" || statusUpper == "READY" || statusUpper == "DELIVERED") {
                 PrimaryButton(
                     text = "Télécharger Quittance",

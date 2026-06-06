@@ -27,6 +27,7 @@ fun StatusBadge(status: String) {
     val color = when (status.uppercase()) {
         "PAID", "READY", "DELIVERED" -> MaterialTheme.colorScheme.primary
         "PROCESSING" -> MaterialTheme.colorScheme.tertiary
+        "EXPIRED" -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.secondary
     }
     Surface(color = color.copy(alpha = 0.12f), contentColor = color, shape = RoundedCornerShape(50)) {
