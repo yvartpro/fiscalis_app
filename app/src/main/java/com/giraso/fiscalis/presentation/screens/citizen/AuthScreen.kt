@@ -2,52 +2,33 @@ package com.giraso.fiscalis.presentation.screens.citizen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Badge
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Login
-import androidx.compose.material.icons.filled.PersonAdd
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.giraso.fiscalis.R
 import com.giraso.fiscalis.presentation.CitizenViewModel
 import com.giraso.fiscalis.presentation.components.PrimaryButton
 import com.giraso.fiscalis.presentation.components.TextInput
-import com.giraso.fiscalis.R
+import com.giraso.fiscalis.presentation.designsystem.*
+import com.giraso.fiscalis.ui.theme.*
 
 @Composable
 fun AuthScreen(viewModel: CitizenViewModel, snackbar: SnackbarHostState) {
@@ -60,6 +41,7 @@ fun AuthScreen(viewModel: CitizenViewModel, snackbar: SnackbarHostState) {
     val isLogin = mode == AuthMode.Login
     val valid = phone.length >= 8 && password.length >= 4 &&
         (isLogin || (fullname.trim().length >= 3 && nationalId.trim().length >= 4))
+    
     val submit = {
         if (valid && !authState.isLoading) {
             if (isLogin) {
@@ -79,142 +61,129 @@ fun AuthScreen(viewModel: CitizenViewModel, snackbar: SnackbarHostState) {
         snackbarHost = { SnackbarHost(snackbar) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(MaterialTheme.colorScheme.background),
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
-                horizontalAlignment = Alignment.CenterHorizontally,
+            // Logo & Brand
+            Box(
+                modifier = Modifier
+                    .size(80.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
             ) {
-                item {
-                    AuthHeader()
-                }
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 2.dp,
-                        shadowElevation = 1.dp,
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            Text(
-                                text = if (isLogin) "Connexion" else "Inscription",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-
-                            if (!isLogin) {
-                                TextInput(
-                                    value = fullname,
-                                    onValueChange = { fullname = it },
-                                    label = "Nom complet",
-                                    leading = Icons.Default.AccountCircle,
-                                )
-                                TextInput(
-                                    value = nationalId,
-                                    onValueChange = { nationalId = it },
-                                    label = "CNI",
-                                    leading = Icons.Default.Badge,
-                                )
-                            }
-
-                            TextInput(
-                                value = phone,
-                                onValueChange = { phone = it },
-                                label = "Telephone",
-                                leading = Icons.Default.Phone,
-                                keyboardType = KeyboardType.Phone,
-                                isPhone = true,
-                                code = "+257",
-                            )
-                            TextInput(
-                                value = password,
-                                onValueChange = { password = it },
-                                label = "Mot de passe",
-                                leading = Icons.Default.Lock,
-                                visualTransformation = PasswordVisualTransformation(),
-                                keyboardType = KeyboardType.Password,
-                                imeAction = ImeAction.Done,
-                                onImeAction = submit,
-                            )
-
-                            PrimaryButton(
-                                text = if (isLogin) "Se connecter" else "Creer le compte",
-                                icon = if (isLogin) Icons.Default.Login else Icons.Default.PersonAdd,
-                                loading = authState.isLoading,
-                                enabled = valid && !authState.isLoading,
-                                modifier = Modifier.fillMaxWidth(),
-                                shapeRadius = 14,
-                                onClick = submit,
-                            )
-
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-                            AuthModeLink(
-                                isLogin = isLogin,
-                                onToggle = {
-                                    mode = if (isLogin) AuthMode.Register else AuthMode.Login
-                                    password = ""
-                                },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AuthHeader() {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        Surface(
-            modifier = Modifier.size(108.dp),
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-        ) {
-            Box(contentAlignment = Alignment.Center) {
                 Image(
-                    painterResource(R.drawable.logo),
-                    "Logo"
+                    painter = painterResource(id = R.drawable.logo),
+                    contentDescription = null,
+                    modifier = Modifier.size(50.dp)
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun AuthModeLink(isLogin: Boolean, onToggle: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Text(
-            text = if (isLogin) "Pas encore inscrit ?" else "Deja inscrit ?",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        TextButton(onClick = onToggle, modifier = Modifier.height(40.dp)) {
+            
+            Spacer(modifier = Modifier.height(24.dp))
+            
             Text(
-                text = if (isLogin) "Creer un compte" else "Se connecter",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
+                text = "Bienvenue sur Fiscalis",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Black,
+                color = MaterialTheme.colorScheme.onSurface
             )
+            
+            Text(
+                text = if (isLogin) "Connectez-vous pour accéder à vos documents" else "Créez votre compte citoyen en quelques instants",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Form
+            FiscalisCard(
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                containerColor = MaterialTheme.colorScheme.surface
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    if (!isLogin) {
+                        TextInput(
+                            value = fullname,
+                            onValueChange = { fullname = it },
+                            label = "Nom complet",
+                            leading = Icons.Default.Person,
+                        )
+                        TextInput(
+                            value = nationalId,
+                            onValueChange = { nationalId = it },
+                            label = "CNI (ID National)",
+                            leading = Icons.Default.Badge,
+                        )
+                    }
+
+                    TextInput(
+                        value = phone,
+                        onValueChange = { phone = it },
+                        label = "Numéro de téléphone",
+                        leading = Icons.Default.Phone,
+                        keyboardType = KeyboardType.Phone,
+                        isPhone = true,
+                        code = "+257",
+                    )
+                    TextInput(
+                        value = password,
+                        onValueChange = { password = it },
+                        label = "Mot de passe",
+                        leading = Icons.Default.Lock,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done,
+                        onImeAction = submit,
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    PrimaryButton(
+                        text = if (isLogin) "Se connecter" else "Créer mon compte",
+                        icon = if (isLogin) Icons.AutoMirrored.Filled.Login else Icons.Default.PersonAdd,
+                        loading = authState.isLoading,
+                        enabled = valid && !authState.isLoading,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = submit,
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Toggle Mode
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = if (isLogin) "Pas encore de compte ?" else "Déjà inscrit ?",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TextButton(onClick = {
+                    mode = if (isLogin) AuthMode.Register else AuthMode.Login
+                }) {
+                    Text(
+                        text = if (isLogin) "Inscrivez-vous" else "Connectez-vous",
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
         }
     }
 }
