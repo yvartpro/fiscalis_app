@@ -7,6 +7,7 @@ import com.giraso.fiscalis.data.repository.ExchangeRepository
 import com.giraso.fiscalis.domain.ApiResponse
 import com.giraso.fiscalis.domain.model.CreateApplicationPayload
 import com.giraso.fiscalis.domain.model.CitizenApplication
+import com.giraso.fiscalis.domain.model.CitizenUser
 import com.giraso.fiscalis.domain.model.GovernmentDocument
 import com.giraso.fiscalis.utils.Logger
 import com.giraso.fiscalis.utils.UiState
@@ -41,6 +42,9 @@ class CitizenViewModel(
     private val _applicationsState = MutableStateFlow(UiState<List<CitizenApplication>>())
     val applicationsState: StateFlow<UiState<List<CitizenApplication>>> = _applicationsState
 
+    private val _profileState = MutableStateFlow(UiState<CitizenUser>())
+    val profileState: StateFlow<UiState<CitizenUser>> = _profileState
+
     private val _receiptState = MutableStateFlow(UiState<CreateApplicationPayload>())
     val receiptState: StateFlow<UiState<CreateApplicationPayload>> = _receiptState
 
@@ -54,6 +58,19 @@ class CitizenViewModel(
         if (repository.hasSession()) {
             loadDocuments()
             loadApplications()
+            loadProfile()
+        }
+    }
+
+    fun loadProfile() {
+        launchApi(_profileState) {
+            repository.getProfile().map { resp ->
+                ApiResponse(
+                    success = resp.success,
+                    message = resp.message,
+                    data = resp.data?.citizen
+                )
+            }
         }
     }
 

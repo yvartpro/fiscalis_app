@@ -6,6 +6,8 @@ import com.giraso.fiscalis.domain.ApiResponse
 import com.giraso.fiscalis.domain.model.ApplicationPayment
 import com.giraso.fiscalis.domain.model.AuthPayload
 import com.giraso.fiscalis.domain.model.CitizenApplication
+import com.giraso.fiscalis.domain.model.CitizenProfilePayload
+import com.giraso.fiscalis.domain.model.CitizenUser
 import com.giraso.fiscalis.domain.model.CreateApplicationPayload
 import com.giraso.fiscalis.domain.model.DocumentField
 import com.giraso.fiscalis.domain.model.GovernmentDocument
@@ -40,6 +42,18 @@ class MockCitizenRepository(
 
     override suspend fun login(phone: String, password: String): Result<ApiResponse<AuthPayload>> = safeApiCall {
         appClient.login(LoginRequest(phone, password)).also(::storeToken)
+    }
+
+    override suspend fun getProfile(): Result<ApiResponse<CitizenProfilePayload>> {
+        delay(MOCK_DELAY_MS)
+        return ok(CitizenProfilePayload(
+            citizen = CitizenUser(
+                uuid = "mock-uuid-user",
+                fullName = "Utilisateur Mock",
+                phone = "69000000",
+                nationalId = "CNI-MOCK-123"
+            )
+        ))
     }
 
     override suspend fun documents(): Result<ApiResponse<List<GovernmentDocument>>> {

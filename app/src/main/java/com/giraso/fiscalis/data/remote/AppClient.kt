@@ -5,6 +5,7 @@ import com.giraso.fiscalis.domain.model.CreateApplicationPayload
 import com.giraso.fiscalis.domain.model.UserApplicationsPayload
 import com.giraso.fiscalis.domain.model.ServiceData
 import com.giraso.fiscalis.domain.model.AuthPayload
+import com.giraso.fiscalis.domain.model.CitizenProfilePayload
 import com.giraso.fiscalis.domain.model.CreateApplicationRequest
 import com.giraso.fiscalis.domain.model.InvoiceRecord
 import com.giraso.fiscalis.domain.model.InvoiceRequest
@@ -38,6 +39,11 @@ class AppClient(private val client: HttpClient, private val baseUrl: String) {
         Logger.d("Login", r)
         return resp.body()
     }
+
+    suspend fun getProfile(token: String?): ApiResponse<CitizenProfilePayload> =
+        client.get("$baseUrl/auth/citizen/me") {
+            bearer(token)
+        }.body()
 
     suspend fun documents(token: String?): ApiResponse<ServiceData> =
         client.get("$baseUrl/services") {

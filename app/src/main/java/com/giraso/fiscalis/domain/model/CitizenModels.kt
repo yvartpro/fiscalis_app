@@ -28,12 +28,19 @@ data class AuthPayload(
 )
 
 @Serializable
+data class CitizenProfilePayload(
+    val citizen: CitizenUser
+)
+
+@Serializable
 data class CitizenUser(
     val uuid: String,
     @SerialName("full_name")
     val fullName: String,
     @SerialName("national_id") val nationalId: String,
     val phone: String,
+    @SerialName("is_verified") val isVerified: Int? = null,
+    @SerialName("created_at") val createdAt: String? = null,
 )
 
 @Serializable

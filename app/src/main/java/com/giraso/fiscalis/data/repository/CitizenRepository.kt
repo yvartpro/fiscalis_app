@@ -4,6 +4,7 @@ import com.giraso.fiscalis.data.local.TokenStore
 import com.giraso.fiscalis.data.remote.AppClient
 import com.giraso.fiscalis.domain.ApiResponse
 import com.giraso.fiscalis.domain.model.AuthPayload
+import com.giraso.fiscalis.domain.model.CitizenProfilePayload
 import com.giraso.fiscalis.domain.model.CreateApplicationPayload
 import com.giraso.fiscalis.domain.model.CitizenApplication
 import com.giraso.fiscalis.domain.model.CreateApplicationRequest
@@ -20,6 +21,7 @@ interface CitizenRepository {
     fun logout()
     suspend fun register(fullname: String, nationalId: String, phone: String, password: String): Result<ApiResponse<AuthPayload>>
     suspend fun login(phone: String, password: String): Result<ApiResponse<AuthPayload>>
+    suspend fun getProfile(): Result<ApiResponse<CitizenProfilePayload>>
     suspend fun documents(): Result<ApiResponse<List<GovernmentDocument>>>
     suspend fun createApplication(serviceCode: String, formData: JsonObject): Result<ApiResponse<CreateApplicationPayload>>
     suspend fun getReceipt(uuid: String): Result<ApiResponse<CreateApplicationPayload>>
@@ -47,6 +49,10 @@ class CitizenRepositoryImpl(
 
     override suspend fun login(phone: String, password: String): Result<ApiResponse<AuthPayload>> = safeApiCall {
         appClient.login(LoginRequest(phone, password)).also(::storeToken)
+    }
+
+    override suspend fun getProfile(): Result<ApiResponse<CitizenProfilePayload>> = safeApiCall {
+        appClient.getProfile(tokenStore.token())
     }
 
     override suspend fun documents(): Result<ApiResponse<List<GovernmentDocument>>> =
