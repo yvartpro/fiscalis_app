@@ -64,6 +64,5 @@ fun fieldKey(field: DocumentField): String = field.key
 fun keyboardTypeFor(field: DocumentField): KeyboardType = when (field.type.lowercase()) {
     "number", "numeric", "integer" -> KeyboardType.Number
     "phone" -> KeyboardType.Phone
-    "date" -> KeyboardType.Number
     else -> KeyboardType.Text
 }

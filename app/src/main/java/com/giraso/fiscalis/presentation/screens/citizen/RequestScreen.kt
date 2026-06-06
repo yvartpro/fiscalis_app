@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.giraso.fiscalis.domain.model.GovernmentDocument
 import com.giraso.fiscalis.presentation.CitizenViewModel
+import com.giraso.fiscalis.presentation.components.DatePickerInput
 import com.giraso.fiscalis.presentation.components.PrimaryButton
 import com.giraso.fiscalis.presentation.components.TextInput
 import androidx.core.net.toUri
@@ -56,14 +57,23 @@ fun RequestScreen(
         }
         items(document.formFields) { field ->
             val key = fieldKey(field)
-            TextInput(
-                value = fieldValues[key].orEmpty(),
-                onValueChange = { fieldValues[key] = it },
-                label = field.label,
-                placeholder = field.placeholder.orEmpty(),
-                keyboardType = keyboardTypeFor(field),
-                singleLine = field.type != "textarea",
-            )
+            if (field.type.lowercase() == "date") {
+                DatePickerInput(
+                    value = fieldValues[key].orEmpty(),
+                    onValueChange = { fieldValues[key] = it },
+                    label = field.label,
+                    placeholder = field.placeholder.orEmpty()
+                )
+            } else {
+                TextInput(
+                    value = fieldValues[key].orEmpty(),
+                    onValueChange = { fieldValues[key] = it },
+                    label = field.label,
+                    placeholder = field.placeholder.orEmpty(),
+                    keyboardType = keyboardTypeFor(field),
+                    singleLine = field.type != "textarea",
+                )
+            }
         }
         item {
             val valid = document.formFields.all { field ->
