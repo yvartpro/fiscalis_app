@@ -1,9 +1,10 @@
 package com.giraso.fiscalis.data.remote
 
 import com.giraso.fiscalis.domain.ApiResponse
+import com.giraso.fiscalis.domain.model.CreateApplicationPayload
+import com.giraso.fiscalis.domain.model.UserApplicationsPayload
 import com.giraso.fiscalis.domain.model.ServiceData
 import com.giraso.fiscalis.domain.model.AuthPayload
-import com.giraso.fiscalis.domain.model.CitizenApplication
 import com.giraso.fiscalis.domain.model.CreateApplicationRequest
 import com.giraso.fiscalis.domain.model.InvoiceRecord
 import com.giraso.fiscalis.domain.model.InvoiceRequest
@@ -43,7 +44,7 @@ class AppClient(private val client: HttpClient, private val baseUrl: String) {
             bearer(token)
         }.body()
 
-    suspend fun createApplication(token: String?, request: CreateApplicationRequest): ApiResponse<CitizenApplication> {
+    suspend fun createApplication(token: String?, request: CreateApplicationRequest): ApiResponse<CreateApplicationPayload> {
         Logger.d("CREATE_APP", "Request: $request")
         val resp = client.post("$baseUrl/applications") {
             bearer(token)
@@ -55,17 +56,17 @@ class AppClient(private val client: HttpClient, private val baseUrl: String) {
         return resp.body()
     }
 
-    suspend fun paymentStatus(token: String?, applicationId: Int): ApiResponse<PaymentStatusPayload> =
-        client.get("$baseUrl/applications/$applicationId/payment-status") {
+    suspend fun paymentStatus(token: String?, uuid: String): ApiResponse<PaymentStatusPayload> =
+        client.get("$baseUrl/applications/$uuid/payment-status") {
             bearer(token)
         }.body()
 
-    suspend fun userApplications(token: String?): ApiResponse<List<CitizenApplication>> =
+    suspend fun userApplications(token: String?): ApiResponse<UserApplicationsPayload> =
         client.get("$baseUrl/applications/user") {
             bearer(token)
         }.body()
 
-    fun downloadUrl(applicationId: Int): String = "$baseUrl/applications/$applicationId/download"
+    fun downloadUrl(uuid: String): String = "$baseUrl/applications/$uuid/download"
 
     suspend fun createInvoice(request: InvoiceRequest): InvoiceRecord =
         client.post("$baseUrl/api/invoice") {

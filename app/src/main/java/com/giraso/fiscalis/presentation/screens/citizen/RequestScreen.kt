@@ -31,7 +31,7 @@ import androidx.core.net.toUri
 fun RequestScreen(document: GovernmentDocument, viewModel: CitizenViewModel, onClose: () -> Unit) {
     val applicationState by viewModel.applicationState.collectAsState()
     val paymentStatus by viewModel.paymentStatus.collectAsState()
-    val fieldValues = remember(document.id) { mutableStateMapOf<String, String>() }
+    val fieldValues = remember(document.code) { mutableStateMapOf<String, String>() }
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
 
@@ -68,15 +68,16 @@ fun RequestScreen(document: GovernmentDocument, viewModel: CitizenViewModel, onC
             }
         }
 
-        applicationState.data?.takeIf { it.invoice.isNotBlank() }?.let { app ->
+        applicationState.data?.takeIf { it.invoice?.paymentRequest?.isNotBlank() == true }?.let { payload ->
             item {
                 PaymentScreen(
-                    application = app,
-                    status = paymentStatus ?: app.status,
-                    onCopy = { clipboard.setText(AnnotatedString(app.invoice)) },
+                    application = payload.application,
+                    status = paymentStatus ?: payload.application.status,
+                    invoice = payload.invoice?.paymentRequest ?: "",
+                    onCopy = { clipboard.setText(AnnotatedString(payload.invoice?.paymentRequest ?: "")) },
                     onOpenWallet = {
                         context.startActivity(Intent(Intent.ACTION_VIEW,
-                            "lightning:${app.invoice}".toUri()))
+                            "lightning:${payload.invoice?.paymentRequest}".toUri()))
                     },
                 )
             }

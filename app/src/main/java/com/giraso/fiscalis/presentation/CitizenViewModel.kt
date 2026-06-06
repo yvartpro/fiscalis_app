@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.giraso.fiscalis.data.repository.CitizenRepository
 import com.giraso.fiscalis.domain.ApiResponse
+import com.giraso.fiscalis.domain.model.CreateApplicationPayload
 import com.giraso.fiscalis.domain.model.CitizenApplication
 import com.giraso.fiscalis.domain.model.GovernmentDocument
 import com.giraso.fiscalis.utils.Logger
@@ -29,8 +30,8 @@ class CitizenViewModel(
     private val _documentsState = MutableStateFlow(UiState<List<GovernmentDocument>>())
     val documentsState: StateFlow<UiState<List<GovernmentDocument>>> = _documentsState
 
-    private val _applicationState = MutableStateFlow(UiState<CitizenApplication>())
-    val applicationState: StateFlow<UiState<CitizenApplication>> = _applicationState
+    private val _applicationState = MutableStateFlow(UiState<CreateApplicationPayload>())
+    val applicationState: StateFlow<UiState<CreateApplicationPayload>> = _applicationState
 
     private val _applicationsState = MutableStateFlow(UiState<List<CitizenApplication>>())
     val applicationsState: StateFlow<UiState<List<CitizenApplication>>> = _applicationsState
@@ -74,10 +75,10 @@ class CitizenViewModel(
             }
         }
 
-        launchApi(_applicationState, onSuccess = { app ->
-            app?.let {
-                _paymentStatus.value = it.status
-                if (it.status == "PENDING_PAYMENT") startPaymentPolling(it.id)
+        launchApi(_applicationState, onSuccess = { payload ->
+            payload?.let {
+                _paymentStatus.value = it.application.status
+                if (it.application.status == "pending_payment") startPaymentPolling(it.application.uuid)
             }
             loadApplications()
         }) { repository.createApplication(document.code, formData) }
@@ -87,16 +88,16 @@ class CitizenViewModel(
         launchApi(_applicationsState) { repository.userApplications() }
     }
 
-    fun startPaymentPolling(applicationId: Int) {
+    fun startPaymentPolling(uuid: String) {
         paymentPoll?.cancel()
         paymentPoll = viewModelScope.launch {
             while (true) {
-                repository.paymentStatus(applicationId).fold(
+                repository.paymentStatus(uuid).fold(
                     onSuccess = { response ->
                         if (response.success) {
                             val status = response.data?.status
                             _paymentStatus.value = status
-                            if (status == "PAID") {
+                            if (status == "PAID" || status == "ready" || status == "READY") {
                                 loadApplications()
                                 break
                             }
@@ -109,7 +110,7 @@ class CitizenViewModel(
         }
     }
 
-    fun downloadUrl(applicationId: Int): String = repository.downloadUrl(applicationId)
+    fun downloadUrl(uuid: String): String = repository.downloadUrl(uuid)
 
     private fun runAuth(block: suspend () -> Result<ApiResponse<*>>) {
         _authState.value = UiState(isLoading = true)

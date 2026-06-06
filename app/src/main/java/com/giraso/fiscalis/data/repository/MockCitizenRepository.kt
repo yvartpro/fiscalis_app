@@ -6,6 +6,7 @@ import com.giraso.fiscalis.domain.ApiResponse
 import com.giraso.fiscalis.domain.model.ApplicationPayment
 import com.giraso.fiscalis.domain.model.AuthPayload
 import com.giraso.fiscalis.domain.model.CitizenApplication
+import com.giraso.fiscalis.domain.model.CreateApplicationPayload
 import com.giraso.fiscalis.domain.model.DocumentField
 import com.giraso.fiscalis.domain.model.GovernmentDocument
 import com.giraso.fiscalis.domain.model.InvoiceRecord
@@ -21,7 +22,7 @@ class MockCitizenRepository(
     private val tokenStore: TokenStore,
 ) : CitizenRepository {
     private val applications = mutableListOf<CitizenApplication>()
-    private val paymentChecks = mutableMapOf<Int, Int>()
+    private val paymentChecks = mutableMapOf<String, Int>()
     private var nextApplicationId = 3004
 
     override fun hasSession(): Boolean = tokenStore.token().isNullOrBlank().not()
@@ -49,41 +50,46 @@ class MockCitizenRepository(
     override suspend fun createApplication(
         serviceCode: String,
         formData: JsonObject,
-    ): Result<ApiResponse<CitizenApplication>> {
+    ): Result<ApiResponse<CreateApplicationPayload>> {
         delay(MOCK_DELAY_MS)
         val document = mockDocuments.firstOrNull { it.code == serviceCode } ?: mockDocuments.first()
         val id = nextApplicationId++
+        val uuid = "mock-uuid-$id"
         val application = CitizenApplication(
-            id = id,
-            applicationId = "FISC-$id",
-            status = "PENDING_PAYMENT",
-            document = document,
-            formData = formData,
-            payment = ApplicationPayment(
-                paymentRequest = sampleInvoice(id),
-                amountSats = 1280,
-                amountBif = document.sats,
-            ),
-            amountSats = 1280,
-            amountBif = document.sats,
+            uuid = uuid,
+            receiptNumberSnake = "GVP-2026-MOCK-$id",
+            status = "pending_payment",
+            serviceName = document.name,
+            serviceCode = document.code,
+            amountSats = document.sats,
+            service = document,
         )
         applications.add(0, application)
-        paymentChecks[id] = 0
-        return ok(application, "Demande mock creee")
+        paymentChecks[uuid] = 0
+        
+        val payload = CreateApplicationPayload(
+            application = application,
+            invoice = ApplicationPayment(
+                paymentRequest = sampleInvoice(id),
+                amountSats = document.sats,
+                expiresAt = "2026-06-06T12:05:47Z"
+            )
+        )
+        return ok(payload, "Demande mock creee")
     }
 
-    override suspend fun paymentStatus(applicationId: Int): Result<ApiResponse<PaymentStatusPayload>> {
+    override suspend fun paymentStatus(uuid: String): Result<ApiResponse<PaymentStatusPayload>> {
         delay(MOCK_DELAY_MS)
-        val checks = paymentChecks.getOrDefault(applicationId, 0) + 1
-        paymentChecks[applicationId] = checks
+        val checks = paymentChecks.getOrDefault(uuid, 0) + 1
+        paymentChecks[uuid] = checks
 
-        val status = if (checks >= 2) "PAID" else "PENDING_PAYMENT"
+        val status = if (checks >= 2) "PAID" else "pending_payment"
         if (status == "PAID") {
-            val index = applications.indexOfFirst { it.id == applicationId }
+            val index = applications.indexOfFirst { it.uuid == uuid }
             if (index >= 0) {
                 applications[index] = applications[index].copy(
-                    status = "READY",
-                    downloadUrl = downloadUrl(applicationId),
+                    status = "ready",
+                    downloadUrl = downloadUrl(uuid),
                 )
             }
         }
@@ -96,8 +102,8 @@ class MockCitizenRepository(
         return ok(applications.ifEmpty { starterApplications })
     }
 
-    override fun downloadUrl(applicationId: Int): String =
-        "https://mock.fiscalis.local/applications/$applicationId/download"
+    override fun downloadUrl(uuid: String): String =
+        "https://mock.fiscalis.local/applications/$uuid/download"
 
     private fun storeToken(response: ApiResponse<AuthPayload>) {
         response.data?.token?.takeIf { it.isNotBlank() }?.let(tokenStore::saveToken)
@@ -150,17 +156,21 @@ class MockCitizenRepository(
 
         val starterApplications = listOf(
             CitizenApplication(
-                id = 3001,
-                applicationId = "FISC-3001",
-                status = "READY",
-                document = mockDocuments[0],
+                uuid = "mock-uuid-3001",
+                receiptNumberSnake = "GVP-2026-MOCK-3001",
+                status = "ready",
+                serviceName = mockDocuments[0].name,
+                serviceCode = mockDocuments[0].code,
+                amountSats = mockDocuments[0].sats,
                 downloadUrl = "https://bitcoin.org/bitcoin.pdf",
             ),
             CitizenApplication(
-                id = 3002,
-                applicationId = "FISC-3002",
-                status = "PROCESSING",
-                document = mockDocuments[1],
+                uuid = "mock-uuid-3002",
+                receiptNumberSnake = "GVP-2026-MOCK-3002",
+                status = "processing",
+                serviceName = mockDocuments[1].name,
+                serviceCode = mockDocuments[1].code,
+                amountSats = mockDocuments[1].sats,
             ),
         )
 

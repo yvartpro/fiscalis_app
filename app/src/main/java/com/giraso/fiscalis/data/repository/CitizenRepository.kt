@@ -4,6 +4,7 @@ import com.giraso.fiscalis.data.local.TokenStore
 import com.giraso.fiscalis.data.remote.AppClient
 import com.giraso.fiscalis.domain.ApiResponse
 import com.giraso.fiscalis.domain.model.AuthPayload
+import com.giraso.fiscalis.domain.model.CreateApplicationPayload
 import com.giraso.fiscalis.domain.model.CitizenApplication
 import com.giraso.fiscalis.domain.model.CreateApplicationRequest
 import com.giraso.fiscalis.domain.model.GovernmentDocument
@@ -20,10 +21,10 @@ interface CitizenRepository {
     suspend fun register(fullname: String, nationalId: String, phone: String, password: String): Result<ApiResponse<AuthPayload>>
     suspend fun login(phone: String, password: String): Result<ApiResponse<AuthPayload>>
     suspend fun documents(): Result<ApiResponse<List<GovernmentDocument>>>
-    suspend fun createApplication(serviceCode: String, formData: JsonObject): Result<ApiResponse<CitizenApplication>>
-    suspend fun paymentStatus(applicationId: Int): Result<ApiResponse<PaymentStatusPayload>>
+    suspend fun createApplication(serviceCode: String, formData: JsonObject): Result<ApiResponse<CreateApplicationPayload>>
+    suspend fun paymentStatus(uuid: String): Result<ApiResponse<PaymentStatusPayload>>
     suspend fun userApplications(): Result<ApiResponse<List<CitizenApplication>>>
-    fun downloadUrl(applicationId: Int): String
+    fun downloadUrl(uuid: String): String
 }
 
 class CitizenRepositoryImpl(
@@ -53,25 +54,32 @@ class CitizenRepositoryImpl(
             ApiResponse(
                 success = response.success,
                 message = response.message,
-                data = response.data?.services ?: emptyList()
+                data = response.data?.services?.map { it.copy(id = null) } ?: emptyList()
             )
         }
 
     override suspend fun createApplication(
         serviceCode: String,
         formData: JsonObject,
-    ): Result<ApiResponse<CitizenApplication>> {
+    ): Result<ApiResponse<CreateApplicationPayload>> {
         Logger.d("CitizenRepo", "createApplication: $serviceCode")
         return safeApiCall { appClient.createApplication(tokenStore.token(), CreateApplicationRequest(serviceCode, formData)) }
     }
 
-    override suspend fun paymentStatus(applicationId: Int): Result<ApiResponse<PaymentStatusPayload>> =
-        safeApiCall { appClient.paymentStatus(tokenStore.token(), applicationId) }
+    override suspend fun paymentStatus(uuid: String): Result<ApiResponse<PaymentStatusPayload>> =
+        safeApiCall { appClient.paymentStatus(tokenStore.token(), uuid) }
 
     override suspend fun userApplications(): Result<ApiResponse<List<CitizenApplication>>> =
-        safeApiCall { appClient.userApplications(tokenStore.token()) }
+        safeApiCall {
+            val response = appClient.userApplications(tokenStore.token())
+            ApiResponse(
+                success = response.success,
+                message = response.message,
+                data = response.data?.applications ?: emptyList()
+            )
+        }
 
-    override fun downloadUrl(applicationId: Int): String = appClient.downloadUrl(applicationId)
+    override fun downloadUrl(uuid: String): String = appClient.downloadUrl(uuid)
 
     private fun storeToken(response: ApiResponse<AuthPayload>) {
         response.data?.token?.takeIf { it.isNotBlank() }?.let(tokenStore::saveToken)

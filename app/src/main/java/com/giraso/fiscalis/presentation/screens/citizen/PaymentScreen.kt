@@ -30,6 +30,7 @@ import com.giraso.fiscalis.utils.QrCodeGenerator
 fun PaymentScreen(
     application: CitizenApplication,
     status: String,
+    invoice: String,
     onCopy: () -> Unit,
     onOpenWallet: () -> Unit,
 ) {
@@ -42,10 +43,10 @@ fun PaymentScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val qrBitmap = remember(application.invoice) { QrCodeGenerator.generateQrBitmap(application.invoice) }
+            val qrBitmap = remember(invoice) { QrCodeGenerator.generateQrBitmap(invoice) }
             Image(bitmap = qrBitmap, contentDescription = "Lightning invoice QR code", modifier = Modifier.size(240.dp))
             Text("Statut: $status", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-            Text(application.invoice, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
+            Text(invoice, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SecondaryButton(text = "Copier", icon = Icons.Default.ContentCopy, onClick = onCopy, modifier = Modifier.weight(1f))
                 PrimaryButton(text = "Wallet", icon = Icons.Default.Wallet, onClick = onOpenWallet, modifier = Modifier.weight(1f))

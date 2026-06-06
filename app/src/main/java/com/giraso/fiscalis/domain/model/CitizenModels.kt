@@ -35,8 +35,19 @@ data class CitizenUser(
 )
 
 @Serializable
+data class CreateApplicationPayload(
+    val application: CitizenApplication,
+    val invoice: ApplicationPayment? = null,
+)
+
+@Serializable
+data class UserApplicationsPayload(
+    val applications: List<CitizenApplication> = emptyList()
+)
+
+@Serializable
 data class GovernmentDocument(
-    val id: Int,
+    val id: Int? = null,
     val code: String,
     val name: String,
     val description: String? = null,
@@ -68,31 +79,37 @@ data class CreateApplicationRequest(
 
 @Serializable
 data class ApplicationPayment(
-    @SerialName("payment_request") val paymentRequest: String? = null,
-    val invoice: String? = null,
-    @SerialName("amount_sats") val amountSats: Long? = null,
-    @SerialName("amount_bif") val amountBif: Long? = null,
+    @SerialName("paymentRequest") val paymentRequest: String? = null,
+    @SerialName("amountSats") val amountSats: Long? = null,
+    @SerialName("expiresAt") val expiresAt: String? = null,
 )
 
 @Serializable
 data class CitizenApplication(
-    val id: Int,
-    @SerialName("application_id") val applicationId: String? = null,
-    val status: String = "PENDING_PAYMENT",
-    val document: GovernmentDocument? = null,
-    @SerialName("document_name") val documentName: String? = null,
-    @SerialName("form_data") val formData: JsonObject? = null,
-    @SerialName("download_url") val downloadUrl: String? = null,
-    val payment: ApplicationPayment? = null,
-    @SerialName("payment_request") val paymentRequest: String? = null,
+    val uuid: String,
+    @SerialName("receiptNumber") val receiptNumberCamel: String? = null,
+    @SerialName("receipt_number") val receiptNumberSnake: String? = null,
+    val status: String = "pending_payment",
+    @SerialName("submitted_at") val submittedAt: String? = null,
+    @SerialName("paid_at") val paidAt: String? = null,
+    @SerialName("service_name") val serviceName: String? = null,
+    @SerialName("service_code") val serviceCode: String? = null,
     @SerialName("amount_sats") val amountSats: Long? = null,
-    @SerialName("amount_bif") val amountBif: Long? = null,
+    @SerialName("payment_status") val paymentStatus: String? = null,
+    @SerialName("download_url") val downloadUrl: String? = null,
+    val service: GovernmentDocument? = null,
 ) {
     @Transient
-    val displayName: String = document?.name ?: documentName ?: "Document administratif"
+    val id: String = uuid
 
     @Transient
-    val invoice: String = payment?.paymentRequest ?: payment?.invoice ?: paymentRequest ?: ""
+    val receipt: String = receiptNumberCamel ?: receiptNumberSnake ?: ""
+
+    @Transient
+    val displayName: String = service?.name ?: serviceName ?: "Document administratif"
+
+    @Transient
+    val totalSats: Long = amountSats ?: service?.sats ?: 0
 }
 
 @Serializable

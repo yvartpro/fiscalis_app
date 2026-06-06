@@ -41,7 +41,7 @@ fun ApplicationsScreen(viewModel: CitizenViewModel) {
                 ApplicationCard(
                     application = app,
                     onDownload = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(viewModel.downloadUrl(app.id))))
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(viewModel.downloadUrl(app.uuid))))
                     },
                 )
             }
@@ -56,13 +56,11 @@ private fun ApplicationCard(application: CitizenApplication, onDownload: () -> U
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(application.displayName, fontWeight = FontWeight.SemiBold)
-                    application.applicationId?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    Text(application.receipt, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 StatusBadge(application.status)
             }
-            if (application.status == "READY") {
+            if (application.status == "READY" || application.status == "ready") {
                 PrimaryButton(
                     text = "Telecharger",
                     icon = Icons.Default.Download,
