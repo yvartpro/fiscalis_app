@@ -1,5 +1,6 @@
 package com.giraso.fiscalis.presentation.screens.citizen
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import com.giraso.fiscalis.presentation.CitizenViewModel
 import com.giraso.fiscalis.presentation.components.PrimaryButton
 import com.giraso.fiscalis.presentation.components.TextInput
+import com.giraso.fiscalis.R
 
 @Composable
 fun AuthScreen(viewModel: CitizenViewModel, snackbar: SnackbarHostState) {
@@ -179,16 +182,15 @@ private fun AuthHeader() {
         horizontalArrangement = Arrangement.Center,
     ) {
         Surface(
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier.size(108.dp),
             shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Default.Badge,
-                    contentDescription = null,
-                    modifier = Modifier.size(26.dp),
+                Image(
+                    painterResource(R.drawable.logo),
+                    "Logo"
                 )
             }
         }
