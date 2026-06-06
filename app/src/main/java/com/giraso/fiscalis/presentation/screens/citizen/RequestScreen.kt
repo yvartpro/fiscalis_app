@@ -1,0 +1,84 @@
+package com.giraso.fiscalis.presentation.screens.citizen
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.giraso.fiscalis.domain.model.GovernmentDocument
+import com.giraso.fiscalis.presentation.CitizenViewModel
+import com.giraso.fiscalis.presentation.components.PrimaryButton
+import com.giraso.fiscalis.presentation.components.TextInput
+
+@Composable
+fun RequestScreen(document: GovernmentDocument, viewModel: CitizenViewModel, onClose: () -> Unit) {
+    val applicationState by viewModel.applicationState.collectAsState()
+    val paymentStatus by viewModel.paymentStatus.collectAsState()
+    val fieldValues = remember(document.id) { mutableStateMapOf<String, String>() }
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            TextButton(onClick = onClose) { Text("Retour aux documents") }
+            Text(document.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("${document.priceBif} BIF", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+        }
+        items(document.formFields) { field ->
+            val key = fieldKey(field)
+            TextInput(
+                value = fieldValues[key].orEmpty(),
+                onValueChange = { fieldValues[key] = it },
+                label = field.label,
+                placeholder = field.placeholder.orEmpty(),
+                keyboardType = keyboardTypeFor(field),
+                singleLine = field.type != "textarea",
+            )
+        }
+        item {
+            val valid = document.formFields.all { field ->
+                val key = fieldKey(field)
+                !field.required || fieldValues[key]?.trim().orEmpty().length >= (field.minLength ?: 1)
+            }
+            PrimaryButton(
+                text = "Envoyer la demande",
+                icon = Icons.Default.Payments,
+                enabled = valid && !applicationState.isLoading,
+                loading = applicationState.isLoading,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                viewModel.submitApplication(document, fieldValues)
+            }
+        }
+
+        applicationState.data?.takeIf { it.invoice.isNotBlank() }?.let { app ->
+            item {
+                PaymentScreen(
+                    application = app,
+                    status = paymentStatus ?: app.status,
+                    onCopy = { clipboard.setText(AnnotatedString(app.invoice)) },
+                    onOpenWallet = {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("lightning:${app.invoice}")))
+                    },
+                )
+            }
+        }
+    }
+}

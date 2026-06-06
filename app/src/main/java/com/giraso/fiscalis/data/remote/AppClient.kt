@@ -10,12 +10,14 @@ import com.giraso.fiscalis.domain.model.InvoiceRequest
 import com.giraso.fiscalis.domain.model.LoginRequest
 import com.giraso.fiscalis.domain.model.PaymentStatusPayload
 import com.giraso.fiscalis.domain.model.RegisterRequest
+import com.giraso.fiscalis.utils.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 
@@ -26,11 +28,15 @@ class AppClient(private val client: HttpClient, private val baseUrl: String) {
             setBody(request)
         }.body()
 
-    suspend fun login(request: LoginRequest): ApiResponse<AuthPayload> =
-        client.post("$baseUrl/auth/login") {
+    suspend fun login(request: LoginRequest): ApiResponse<AuthPayload> {
+        val resp = client.post("$baseUrl/login") {
             contentType(ContentType.Application.Json)
             setBody(request)
-        }.body()
+        }
+        val r = resp.bodyAsText()
+        Logger.d("Login", r)
+        return resp.body()
+}
 
     suspend fun documents(token: String?): ApiResponse<List<GovernmentDocument>> =
         client.get("$baseUrl/documents") {

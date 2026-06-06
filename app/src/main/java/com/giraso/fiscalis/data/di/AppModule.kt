@@ -9,21 +9,28 @@ import com.giraso.fiscalis.data.repository.ExchangeRepository
 import com.giraso.fiscalis.data.repository.ExchangeRepositoryImpl
 import com.giraso.fiscalis.data.repository.InvoiceRepo
 import com.giraso.fiscalis.data.repository.InvoiceRepoImpl
+import com.giraso.fiscalis.data.repository.MockCitizenRepository
+import com.giraso.fiscalis.data.repository.MockInvoiceRepo
 import com.giraso.fiscalis.presentation.CitizenViewModel
 import com.giraso.fiscalis.presentation.ExchangeViewModel
 import com.giraso.fiscalis.utils.ToastViewModel
 import org.koin.androidx.viewmodel.dsl.viewModel
 import org.koin.dsl.module
 
-const val BASE_URL = "http://192.168.0.103:5003"
+const val BASE_URL = "https://severinhouse.bi/iphoto/api" // "http://192.168.1.228:5000"
+const val USE_MOCK_DATA = true
 
 val appModule = module {
     single { provideHttpClient() }
     single { TokenStore(get()) }
     single { AppClient(get(), BASE_URL) }
 
-    single<CitizenRepository> { CitizenRepositoryImpl(get(), get()) }
-    single<InvoiceRepo> { InvoiceRepoImpl(get()) }
+    single<CitizenRepository> {
+        if (USE_MOCK_DATA) MockCitizenRepository(get()) else CitizenRepositoryImpl(get(), get())
+    }
+    single<InvoiceRepo> {
+        if (USE_MOCK_DATA) MockInvoiceRepo() else InvoiceRepoImpl(get())
+    }
     // Exchange rate repository
     single<ExchangeRepository> { ExchangeRepositoryImpl(get()) }
 

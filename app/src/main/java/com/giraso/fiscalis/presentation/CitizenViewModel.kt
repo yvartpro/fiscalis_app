@@ -6,6 +6,7 @@ import com.giraso.fiscalis.data.repository.CitizenRepository
 import com.giraso.fiscalis.domain.ApiResponse
 import com.giraso.fiscalis.domain.model.CitizenApplication
 import com.giraso.fiscalis.domain.model.GovernmentDocument
+import com.giraso.fiscalis.utils.Logger
 import com.giraso.fiscalis.utils.UiState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -115,6 +116,7 @@ class CitizenViewModel(
         viewModelScope.launch {
             block().fold(
                 onSuccess = { response ->
+                    Logger.d("AUTH", response.toString())
                     if (response.success) {
                         _authState.value = UiState(data = Unit)
                         _isAuthenticated.value = true
@@ -125,6 +127,7 @@ class CitizenViewModel(
                     }
                 },
                 onFailure = { throwable ->
+                    throwable.message?.let { Logger.e("AUTH_ERR", it, throwable)}
                     _authState.value = UiState(error = throwable.message ?: "Erreur de connexion")
                 },
             )
