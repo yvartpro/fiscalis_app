@@ -47,11 +47,11 @@ class MockCitizenRepository(
     }
 
     override suspend fun createApplication(
-        documentId: Int,
+        serviceCode: String,
         formData: JsonObject,
     ): Result<ApiResponse<CitizenApplication>> {
         delay(MOCK_DELAY_MS)
-        val document = mockDocuments.firstOrNull { it.id == documentId } ?: mockDocuments.first()
+        val document = mockDocuments.firstOrNull { it.code == serviceCode } ?: mockDocuments.first()
         val id = nextApplicationId++
         val application = CitizenApplication(
             id = id,
@@ -62,10 +62,10 @@ class MockCitizenRepository(
             payment = ApplicationPayment(
                 paymentRequest = sampleInvoice(id),
                 amountSats = 1280,
-                amountBif = document.priceBif,
+                amountBif = document.sats,
             ),
             amountSats = 1280,
-            amountBif = document.priceBif,
+            amountBif = document.sats,
         )
         applications.add(0, application)
         paymentChecks[id] = 0
@@ -112,36 +112,38 @@ class MockCitizenRepository(
         val mockDocuments = listOf(
             GovernmentDocument(
                 id = 1,
+                code = "RESIDENCE_CERT",
                 name = "Certificat de residence",
                 description = "Document communal confirmant votre adresse actuelle.",
-                priceBif = 5000,
-                memo = "Residence",
-                fields = listOf(
-                    DocumentField(key = "commune", label = "Commune", placeholder = "Mukaza"),
-                    DocumentField(key = "quartier", label = "Quartier", placeholder = "Rohero"),
-                    DocumentField(key = "adresse", label = "Adresse", placeholder = "Avenue et numero"),
+                sats = 5000,
+                formFields = listOf(
+                    DocumentField(key = "commune", label = "Commune"),
+                    DocumentField(key = "quartier", label = "Quartier"),
+                    DocumentField(key = "adresse", label = "Adresse"),
                 ),
             ),
             GovernmentDocument(
                 id = 2,
+                code = "BIRTH_CERT",
                 name = "Extrait d'acte de naissance",
                 description = "Copie officielle des informations de naissance.",
-                priceBif = 7000,
-                fields = listOf(
-                    DocumentField(key = "birth_date", label = "Date de naissance", type = "date", placeholder = "JJ/MM/AAAA"),
-                    DocumentField(key = "birth_place", label = "Lieu de naissance", placeholder = "Bujumbura"),
+                sats = 7000,
+                formFields = listOf(
+                    DocumentField(key = "birth_date", label = "Date de naissance", type = "date"),
+                    DocumentField(key = "birth_place", label = "Lieu de naissance"),
                     DocumentField(key = "father_name", label = "Nom du pere"),
                     DocumentField(key = "mother_name", label = "Nom de la mere"),
                 ),
             ),
             GovernmentDocument(
                 id = 3,
+                code = "CASIER_JUDICIAIRE",
                 name = "Attestation de bonne conduite",
                 description = "Attestation administrative pour dossier professionnel ou scolaire.",
-                priceBif = 10000,
-                fields = listOf(
+                sats = 10000,
+                formFields = listOf(
                     DocumentField(key = "purpose", label = "Motif de la demande", type = "textarea"),
-                    DocumentField(key = "phone", label = "Telephone", type = "phone", placeholder = "79 000 000"),
+                    DocumentField(key = "phone", label = "Telephone", type = "phone"),
                 ),
             ),
         )

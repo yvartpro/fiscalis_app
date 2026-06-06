@@ -59,8 +59,7 @@ fun RetrySurface(message: String, onRetry: () -> Unit) {
     }
 }
 
-fun fieldKey(field: DocumentField): String =
-    field.key ?: field.name ?: field.label.lowercase().replace(" ", "_")
+fun fieldKey(field: DocumentField): String = field.key
 
 fun keyboardTypeFor(field: DocumentField): KeyboardType = when (field.type.lowercase()) {
     "number", "numeric", "integer" -> KeyboardType.Number

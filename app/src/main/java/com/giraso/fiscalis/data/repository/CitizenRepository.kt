@@ -19,7 +19,7 @@ interface CitizenRepository {
     suspend fun register(fullname: String, nationalId: String, phone: String, password: String): Result<ApiResponse<AuthPayload>>
     suspend fun login(phone: String, password: String): Result<ApiResponse<AuthPayload>>
     suspend fun documents(): Result<ApiResponse<List<GovernmentDocument>>>
-    suspend fun createApplication(documentId: Int, formData: JsonObject): Result<ApiResponse<CitizenApplication>>
+    suspend fun createApplication(serviceCode: String, formData: JsonObject): Result<ApiResponse<CitizenApplication>>
     suspend fun paymentStatus(applicationId: Int): Result<ApiResponse<PaymentStatusPayload>>
     suspend fun userApplications(): Result<ApiResponse<List<CitizenApplication>>>
     fun downloadUrl(applicationId: Int): String
@@ -47,13 +47,20 @@ class CitizenRepositoryImpl(
     }
 
     override suspend fun documents(): Result<ApiResponse<List<GovernmentDocument>>> =
-        safeApiCall { appClient.documents(tokenStore.token()) }
+        safeApiCall {
+            val response = appClient.documents(tokenStore.token())
+            ApiResponse(
+                success = response.success,
+                message = response.message,
+                data = response.data?.services ?: emptyList()
+            )
+        }
 
     override suspend fun createApplication(
-        documentId: Int,
+        serviceCode: String,
         formData: JsonObject,
     ): Result<ApiResponse<CitizenApplication>> =
-        safeApiCall { appClient.createApplication(tokenStore.token(), CreateApplicationRequest(documentId, formData)) }
+        safeApiCall { appClient.createApplication(tokenStore.token(), CreateApplicationRequest(serviceCode, formData)) }
 
     override suspend fun paymentStatus(applicationId: Int): Result<ApiResponse<PaymentStatusPayload>> =
         safeApiCall { appClient.paymentStatus(tokenStore.token(), applicationId) }

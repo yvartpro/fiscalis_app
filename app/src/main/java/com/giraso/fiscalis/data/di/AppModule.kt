@@ -18,7 +18,7 @@ import org.koin.androidx.viewmodel.dsl.viewModel
 import org.koin.dsl.module
 
 const val BASE_URL = "http://192.168.1.138:8000/api" // "http://192.168.1.228:5000"
-const val USE_MOCK_DATA = true
+const val USE_MOCK_DATA = false
 
 val appModule = module {
     single { provideHttpClient() }

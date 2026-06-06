@@ -69,7 +69,7 @@ class CitizenViewModel(
     fun submitApplication(document: GovernmentDocument, values: Map<String, String>) {
         val formData = buildJsonObject {
             document.formFields.forEach { field ->
-                val key = field.key ?: field.name ?: field.label.lowercase().replace(" ", "_")
+                val key = field.key
                 put(key, JsonPrimitive(values[key].orEmpty().trim()))
             }
         }
@@ -80,7 +80,7 @@ class CitizenViewModel(
                 if (it.status == "PENDING_PAYMENT") startPaymentPolling(it.id)
             }
             loadApplications()
-        }) { repository.createApplication(document.id, formData) }
+        }) { repository.createApplication(document.code, formData) }
     }
 
     fun loadApplications() {

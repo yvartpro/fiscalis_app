@@ -87,14 +87,14 @@ private fun DocumentCard(document: GovernmentDocument, onClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(document.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(
-                    document.description ?: document.memo ?: "${document.formFields.size} champ(s) requis",
+                    document.description ?: "${document.formFields.size} champ(s) requis",
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text("${document.priceBif} BIF", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            Text("${document.sats} BIF", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         }
     }
 }

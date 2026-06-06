@@ -1,10 +1,10 @@
 package com.giraso.fiscalis.data.remote
 
 import com.giraso.fiscalis.domain.ApiResponse
+import com.giraso.fiscalis.domain.model.ServiceData
 import com.giraso.fiscalis.domain.model.AuthPayload
 import com.giraso.fiscalis.domain.model.CitizenApplication
 import com.giraso.fiscalis.domain.model.CreateApplicationRequest
-import com.giraso.fiscalis.domain.model.GovernmentDocument
 import com.giraso.fiscalis.domain.model.InvoiceRecord
 import com.giraso.fiscalis.domain.model.InvoiceRequest
 import com.giraso.fiscalis.domain.model.LoginRequest
@@ -38,8 +38,8 @@ class AppClient(private val client: HttpClient, private val baseUrl: String) {
         return resp.body()
 }
 
-    suspend fun documents(token: String?): ApiResponse<List<GovernmentDocument>> =
-        client.get("$baseUrl/documents") {
+    suspend fun documents(token: String?): ApiResponse<ServiceData> =
+        client.get("$baseUrl/services") {
             bearer(token)
         }.body()
 

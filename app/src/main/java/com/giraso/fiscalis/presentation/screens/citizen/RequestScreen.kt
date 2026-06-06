@@ -1,7 +1,6 @@
 package com.giraso.fiscalis.presentation.screens.citizen
 
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -40,7 +39,7 @@ fun RequestScreen(document: GovernmentDocument, viewModel: CitizenViewModel, onC
         item {
             TextButton(onClick = onClose) { Text("Retour aux documents") }
             Text(document.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("${document.priceBif} BIF", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            Text("${document.sats} BIF", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
         items(document.formFields) { field ->
             val key = fieldKey(field)

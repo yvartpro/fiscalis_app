@@ -37,26 +37,22 @@ data class CitizenUser(
 @Serializable
 data class GovernmentDocument(
     val id: Int,
+    val code: String,
     val name: String,
     val description: String? = null,
-    @SerialName("price_bif") val priceBif: Long = 0,
-    val memo: String? = null,
-    val inputs: List<DocumentField> = emptyList(),
-    val fields: List<DocumentField> = emptyList(),
-    @SerialName("form_schema") val formSchema: List<DocumentField> = emptyList(),
-) {
-    @Transient
-    val formFields: List<DocumentField> = when {
-        inputs.isNotEmpty() -> inputs
-        fields.isNotEmpty() -> fields
-        else -> formSchema
-    }
-}
+    val category: String? = null,
+    @SerialName("fee_sats") val sats: Long = 0,
+    @SerialName("form_fields") val formFields: List<DocumentField> = emptyList(),
+)
+
+@Serializable
+data class ServiceData(
+    val services: List<GovernmentDocument> = emptyList()
+)
 
 @Serializable
 data class DocumentField(
-    val key: String? = null,
-    val name: String? = null,
+    val key: String,
     val label: String,
     val type: String = "text",
     val required: Boolean = true,
@@ -66,7 +62,7 @@ data class DocumentField(
 
 @Serializable
 data class CreateApplicationRequest(
-    @SerialName("document_id") val documentId: Int,
+    @SerialName("service_code") val serviceCode: String,
     @SerialName("form_data") val formData: JsonObject,
 )
 
