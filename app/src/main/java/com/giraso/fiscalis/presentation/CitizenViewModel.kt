@@ -1,0 +1,156 @@
+package com.giraso.fiscalis.presentation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.giraso.fiscalis.data.repository.CitizenRepository
+import com.giraso.fiscalis.domain.ApiResponse
+import com.giraso.fiscalis.domain.model.CitizenApplication
+import com.giraso.fiscalis.domain.model.GovernmentDocument
+import com.giraso.fiscalis.utils.UiState
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+
+class CitizenViewModel(
+    private val repository: CitizenRepository,
+) : ViewModel() {
+    private val _isAuthenticated = MutableStateFlow(repository.hasSession())
+    val isAuthenticated: StateFlow<Boolean> = _isAuthenticated
+
+    private val _authState = MutableStateFlow(UiState<Unit>())
+    val authState: StateFlow<UiState<Unit>> = _authState
+
+    private val _documentsState = MutableStateFlow(UiState<List<GovernmentDocument>>())
+    val documentsState: StateFlow<UiState<List<GovernmentDocument>>> = _documentsState
+
+    private val _applicationState = MutableStateFlow(UiState<CitizenApplication>())
+    val applicationState: StateFlow<UiState<CitizenApplication>> = _applicationState
+
+    private val _applicationsState = MutableStateFlow(UiState<List<CitizenApplication>>())
+    val applicationsState: StateFlow<UiState<List<CitizenApplication>>> = _applicationsState
+
+    private val _paymentStatus = MutableStateFlow<String?>(null)
+    val paymentStatus: StateFlow<String?> = _paymentStatus
+
+    private var paymentPoll: Job? = null
+
+    init {
+        if (repository.hasSession()) {
+            loadDocuments()
+            loadApplications()
+        }
+    }
+
+    fun register(fullname: String, nationalId: String, phone: String, password: String) {
+        runAuth { repository.register(fullname.trim(), nationalId.trim(), phone.trim(), password) }
+    }
+
+    fun login(phone: String, password: String) {
+        runAuth { repository.login(phone.trim(), password) }
+    }
+
+    fun logout() {
+        repository.logout()
+        _isAuthenticated.value = false
+        _applicationsState.value = UiState()
+        _documentsState.value = UiState()
+    }
+
+    fun loadDocuments() {
+        launchApi(_documentsState) { repository.documents() }
+    }
+
+    fun submitApplication(document: GovernmentDocument, values: Map<String, String>) {
+        val formData = buildJsonObject {
+            document.formFields.forEach { field ->
+                val key = field.key ?: field.name ?: field.label.lowercase().replace(" ", "_")
+                put(key, JsonPrimitive(values[key].orEmpty().trim()))
+            }
+        }
+
+        launchApi(_applicationState, onSuccess = { app ->
+            app?.let {
+                _paymentStatus.value = it.status
+                if (it.status == "PENDING_PAYMENT") startPaymentPolling(it.id)
+            }
+            loadApplications()
+        }) { repository.createApplication(document.id, formData) }
+    }
+
+    fun loadApplications() {
+        launchApi(_applicationsState) { repository.userApplications() }
+    }
+
+    fun startPaymentPolling(applicationId: Int) {
+        paymentPoll?.cancel()
+        paymentPoll = viewModelScope.launch {
+            while (true) {
+                repository.paymentStatus(applicationId).fold(
+                    onSuccess = { response ->
+                        if (response.success) {
+                            val status = response.data?.status
+                            _paymentStatus.value = status
+                            if (status == "PAID") {
+                                loadApplications()
+                                break
+                            }
+                        }
+                    },
+                    onFailure = { _paymentStatus.value = "NETWORK_WAITING" },
+                )
+                delay(4_000)
+            }
+        }
+    }
+
+    fun downloadUrl(applicationId: Int): String = repository.downloadUrl(applicationId)
+
+    private fun runAuth(block: suspend () -> Result<ApiResponse<*>>) {
+        _authState.value = UiState(isLoading = true)
+        viewModelScope.launch {
+            block().fold(
+                onSuccess = { response ->
+                    if (response.success) {
+                        _authState.value = UiState(data = Unit)
+                        _isAuthenticated.value = true
+                        loadDocuments()
+                        loadApplications()
+                    } else {
+                        _authState.value = UiState(error = response.errorMessage("Authentification impossible"))
+                    }
+                },
+                onFailure = { throwable ->
+                    _authState.value = UiState(error = throwable.message ?: "Erreur de connexion")
+                },
+            )
+        }
+    }
+
+    private fun <T> launchApi(
+        state: MutableStateFlow<UiState<T>>,
+        onSuccess: (T?) -> Unit = {},
+        block: suspend () -> Result<ApiResponse<T>>,
+    ) {
+        state.value = UiState(isLoading = true)
+        viewModelScope.launch {
+            block().fold(
+                onSuccess = { response ->
+                    if (response.success) {
+                        state.value = UiState(data = response.data)
+                        onSuccess(response.data)
+                    } else {
+                        state.value = UiState(error = response.errorMessage())
+                    }
+                },
+                onFailure = { throwable ->
+                    state.value = UiState(error = throwable.message ?: "Erreur de connexion")
+                },
+            )
+        }
+    }
+}
