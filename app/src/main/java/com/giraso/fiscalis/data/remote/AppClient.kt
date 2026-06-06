@@ -50,7 +50,10 @@ class AppClient(private val client: HttpClient, private val baseUrl: String) {
             bearer(token)
         }.body()
 
-    suspend fun createApplication(token: String?, request: CreateApplicationRequest): ApiResponse<CreateApplicationPayload> =
+    suspend fun createApplication(
+        token: String?,
+        request: CreateApplicationRequest
+    ): ApiResponse<CreateApplicationPayload> =
         client.post("$baseUrl/applications") {
             bearer(token)
             contentType(ContentType.Application.Json)
@@ -62,10 +65,14 @@ class AppClient(private val client: HttpClient, private val baseUrl: String) {
             bearer(token)
         }.body()
 
-    suspend fun getReceipt(token: String?, uuid: String): ApiResponse<CreateApplicationPayload> =
-        client.get("$baseUrl/applications/${uuid}/receipt") {
+    suspend fun getReceipt(token: String?, uuid: String): ApiResponse<CreateApplicationPayload> {
+        val resp = client.get("$baseUrl/applications/${uuid}/payment-info") {
             bearer(token)
-        }.body()
+        }
+        val r = resp.bodyAsText()
+        Logger.d("TT", r)
+        return resp.body()
+}
 
     suspend fun userApplications(token: String?): ApiResponse<UserApplicationsPayload> {
         val resp = client.get("$baseUrl/applications") {
