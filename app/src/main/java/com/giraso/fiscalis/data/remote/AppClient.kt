@@ -29,7 +29,7 @@ class AppClient(private val client: HttpClient, private val baseUrl: String) {
         }.body()
 
     suspend fun login(request: LoginRequest): ApiResponse<AuthPayload> {
-        val resp = client.post("$baseUrl/login") {
+        val resp = client.post("$baseUrl/auth/citizen/login") {
             contentType(ContentType.Application.Json)
             setBody(request)
         }

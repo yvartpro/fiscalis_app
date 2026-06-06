@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,12 +55,6 @@ fun AuthScreen(viewModel: CitizenViewModel, snackbar: SnackbarHostState) {
     var phone by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     val isLogin = mode == AuthMode.Login
-    val title = if (isLogin) "Bienvenue" else "Creer votre compte"
-    val subtitle = if (isLogin) {
-        "Connectez-vous pour demander et suivre vos documents administratifs."
-    } else {
-        "Renseignez vos informations pour acceder aux services Fiscalis."
-    }
     val valid = phone.length >= 8 && password.length >= 4 &&
         (isLogin || (fullname.trim().length >= 3 && nationalId.trim().length >= 4))
     val submit = {
@@ -89,11 +84,12 @@ fun AuthScreen(viewModel: CitizenViewModel, snackbar: SnackbarHostState) {
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 item {
-                    AuthHeader(title = title, subtitle = subtitle)
+                    AuthHeader()
                 }
                 item {
                     Surface(
@@ -111,11 +107,6 @@ fun AuthScreen(viewModel: CitizenViewModel, snackbar: SnackbarHostState) {
                                 text = if (isLogin) "Connexion" else "Inscription",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.SemiBold,
-                            )
-                            Text(
-                                text = if (isLogin) "Utilisez votre numero de telephone et votre mot de passe." else "Ces informations serviront a preparer vos demandes.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
 
                             if (!isLogin) {
@@ -181,46 +172,25 @@ fun AuthScreen(viewModel: CitizenViewModel, snackbar: SnackbarHostState) {
 }
 
 @Composable
-private fun AuthHeader(title: String, subtitle: String) {
-    Column(
+private fun AuthHeader() {
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Surface(
+            modifier = Modifier.size(48.dp),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
         ) {
-            Surface(
-                modifier = Modifier.size(52.dp),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Default.Badge,
-                        contentDescription = null,
-                        modifier = Modifier.size(28.dp),
-                    )
-                }
-            }
-            Column {
-                Text("Fiscalis", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text(
-                    "Services citoyens",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold,
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Default.Badge,
+                    contentDescription = null,
+                    modifier = Modifier.size(26.dp),
                 )
             }
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }

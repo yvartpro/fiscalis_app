@@ -1,19 +1,23 @@
 package com.giraso.fiscalis.data.repository
 
 import com.giraso.fiscalis.data.local.TokenStore
+import com.giraso.fiscalis.data.remote.AppClient
 import com.giraso.fiscalis.domain.ApiResponse
 import com.giraso.fiscalis.domain.model.ApplicationPayment
 import com.giraso.fiscalis.domain.model.AuthPayload
 import com.giraso.fiscalis.domain.model.CitizenApplication
-import com.giraso.fiscalis.domain.model.CitizenUser
 import com.giraso.fiscalis.domain.model.DocumentField
 import com.giraso.fiscalis.domain.model.GovernmentDocument
 import com.giraso.fiscalis.domain.model.InvoiceRecord
+import com.giraso.fiscalis.domain.model.LoginRequest
 import com.giraso.fiscalis.domain.model.PaymentStatusPayload
+import com.giraso.fiscalis.domain.model.RegisterRequest
+import com.giraso.fiscalis.utils.safeApiCall
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonObject
 
 class MockCitizenRepository(
+    private val appClient: AppClient,
     private val tokenStore: TokenStore,
 ) : CitizenRepository {
     private val applications = mutableListOf<CitizenApplication>()
@@ -29,22 +33,12 @@ class MockCitizenRepository(
         nationalId: String,
         phone: String,
         password: String,
-    ): Result<ApiResponse<AuthPayload>> {
-        delay(MOCK_DELAY_MS)
-        return authenticate(
-            fullname = fullname.ifBlank { "Utilisateur Fiscalis" },
-            nationalId = nationalId.ifBlank { "CNI-000000" },
-            phone = phone,
-        )
+    ): Result<ApiResponse<AuthPayload>> = safeApiCall {
+        appClient.register(RegisterRequest(fullname, nationalId, phone, password)).also(::storeToken)
     }
 
-    override suspend fun login(phone: String, password: String): Result<ApiResponse<AuthPayload>> {
-        delay(MOCK_DELAY_MS)
-        return authenticate(
-            fullname = "Demo Fiscalis",
-            nationalId = "CNI-1994-257",
-            phone = phone.ifBlank { "79999999" },
-        )
+    override suspend fun login(phone: String, password: String): Result<ApiResponse<AuthPayload>> = safeApiCall {
+        appClient.login(LoginRequest(phone, password)).also(::storeToken)
     }
 
     override suspend fun documents(): Result<ApiResponse<List<GovernmentDocument>>> {
@@ -105,21 +99,8 @@ class MockCitizenRepository(
     override fun downloadUrl(applicationId: Int): String =
         "https://mock.fiscalis.local/applications/$applicationId/download"
 
-    private fun authenticate(fullname: String, nationalId: String, phone: String): Result<ApiResponse<AuthPayload>> {
-        val token = "mock-token-${phone.takeLast(4)}"
-        tokenStore.saveToken(token)
-        return ok(
-            AuthPayload(
-                token = token,
-                user = CitizenUser(
-                    id = 1,
-                    fullname = fullname,
-                    nationalId = nationalId,
-                    phone = phone,
-                ),
-            ),
-            "Session mock ouverte",
-        )
+    private fun storeToken(response: ApiResponse<AuthPayload>) {
+        response.data?.token?.takeIf { it.isNotBlank() }?.let(tokenStore::saveToken)
     }
 
     private fun <T> ok(data: T, message: String? = null): Result<ApiResponse<T>> =

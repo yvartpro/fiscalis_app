@@ -22,15 +22,16 @@ data class LoginRequest(
 @Serializable
 data class AuthPayload(
     val token: String? = null,
-    val user: CitizenUser? = null,
+    val citizen: CitizenUser? = null,
 )
 
 @Serializable
 data class CitizenUser(
-    val id: Int? = null,
-    val fullname: String? = null,
-    @SerialName("national_id") val nationalId: String? = null,
-    val phone: String? = null,
+    val uuid: String,
+    @SerialName("full_name")
+    val fullName: String,
+    @SerialName("national_id") val nationalId: String,
+    val phone: String,
 )
 
 @Serializable
