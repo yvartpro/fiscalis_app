@@ -41,9 +41,9 @@ fun PrimaryButton(
     enabled = enabled,
     colors = ButtonDefaults.buttonColors(
       containerColor = if (enabled) colors.primary
-      else colors.surfaceVariant,
+      else colors.secondary,
       contentColor = if (enabled) colors.onPrimary
-      else colors.onSurfaceVariant
+      else colors.onSecondary
     ),
     modifier = modifier.height(48.dp),
     shape = RoundedCornerShape(shapeRadius.dp)

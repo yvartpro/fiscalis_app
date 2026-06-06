@@ -10,6 +10,7 @@ import com.giraso.fiscalis.domain.model.GovernmentDocument
 import com.giraso.fiscalis.domain.model.LoginRequest
 import com.giraso.fiscalis.domain.model.PaymentStatusPayload
 import com.giraso.fiscalis.domain.model.RegisterRequest
+import com.giraso.fiscalis.utils.Logger
 import com.giraso.fiscalis.utils.safeApiCall
 import kotlinx.serialization.json.JsonObject
 
@@ -59,8 +60,10 @@ class CitizenRepositoryImpl(
     override suspend fun createApplication(
         serviceCode: String,
         formData: JsonObject,
-    ): Result<ApiResponse<CitizenApplication>> =
-        safeApiCall { appClient.createApplication(tokenStore.token(), CreateApplicationRequest(serviceCode, formData)) }
+    ): Result<ApiResponse<CitizenApplication>> {
+        Logger.d("CitizenRepo", "createApplication: $serviceCode")
+        return safeApiCall { appClient.createApplication(tokenStore.token(), CreateApplicationRequest(serviceCode, formData)) }
+    }
 
     override suspend fun paymentStatus(applicationId: Int): Result<ApiResponse<PaymentStatusPayload>> =
         safeApiCall { appClient.paymentStatus(tokenStore.token(), applicationId) }

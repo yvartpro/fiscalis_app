@@ -36,19 +36,24 @@ class AppClient(private val client: HttpClient, private val baseUrl: String) {
         val r = resp.bodyAsText()
         Logger.d("Login", r)
         return resp.body()
-}
+    }
 
     suspend fun documents(token: String?): ApiResponse<ServiceData> =
         client.get("$baseUrl/services") {
             bearer(token)
         }.body()
 
-    suspend fun createApplication(token: String?, request: CreateApplicationRequest): ApiResponse<CitizenApplication> =
-        client.post("$baseUrl/applications") {
+    suspend fun createApplication(token: String?, request: CreateApplicationRequest): ApiResponse<CitizenApplication> {
+        Logger.d("CREATE_APP", "Request: $request")
+        val resp = client.post("$baseUrl/applications") {
             bearer(token)
             contentType(ContentType.Application.Json)
             setBody(request)
-        }.body()
+        }
+        val r = resp.bodyAsText()
+        Logger.d("CREATE_APP", "Response Body: $r")
+        return resp.body()
+    }
 
     suspend fun paymentStatus(token: String?, applicationId: Int): ApiResponse<PaymentStatusPayload> =
         client.get("$baseUrl/applications/$applicationId/payment-status") {

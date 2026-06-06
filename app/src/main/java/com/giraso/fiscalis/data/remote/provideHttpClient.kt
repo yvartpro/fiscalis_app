@@ -12,7 +12,7 @@ import kotlinx.serialization.json.Json
 
 fun provideHttpClient(): HttpClient {
     return HttpClient {
-        expectSuccess = true
+        expectSuccess = false
 
         install(HttpTimeout) {
             requestTimeoutMillis = 60000
