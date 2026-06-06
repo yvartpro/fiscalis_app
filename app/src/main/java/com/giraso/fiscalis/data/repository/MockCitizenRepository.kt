@@ -69,7 +69,7 @@ class MockCitizenRepository(
         
         val payload = CreateApplicationPayload(
             application = application,
-            invoice = ApplicationPayment(
+            payment = ApplicationPayment(
                 paymentRequest = sampleInvoice(id),
                 amountSats = document.sats,
                 expiresAt = "2026-06-06T12:05:47Z"
@@ -83,7 +83,7 @@ class MockCitizenRepository(
         val app = applications.find { it.uuid == uuid } ?: return Result.failure(Exception("Not found"))
         val payload = CreateApplicationPayload(
             application = app,
-            invoice = ApplicationPayment(
+            payment = ApplicationPayment(
                 paymentRequest = sampleInvoice(3000),
                 amountSats = app.amountSats ?: 0,
             )

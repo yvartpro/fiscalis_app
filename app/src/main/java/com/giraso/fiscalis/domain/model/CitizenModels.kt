@@ -38,7 +38,11 @@ data class CitizenUser(
 data class CreateApplicationPayload(
     val application: CitizenApplication,
     val invoice: ApplicationPayment? = null,
-)
+    val payment: ApplicationPayment? = null,
+) {
+    @Transient
+    val activeInvoice: ApplicationPayment? = invoice ?: payment
+}
 
 @Serializable
 data class UserApplicationsPayload(

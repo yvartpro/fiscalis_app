@@ -41,7 +41,8 @@ fun ApplicationsScreen(viewModel: CitizenViewModel, onOpenReceipt: (String) -> U
                 ApplicationCard(
                     application = app,
                     onClick = {
-                        if (app.status.uppercase() == "PENDING_PAYMENT") {
+                        val status = app.status.uppercase()
+                        if (status != "PAID" && status != "READY" && status != "DELIVERED") {
                             onOpenReceipt(app.uuid)
                         }
                     },

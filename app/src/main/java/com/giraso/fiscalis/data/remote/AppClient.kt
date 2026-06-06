@@ -57,7 +57,7 @@ class AppClient(private val client: HttpClient, private val baseUrl: String) {
         }.body()
 
     suspend fun getReceipt(token: String?, uuid: String): ApiResponse<CreateApplicationPayload> =
-        client.get("$baseUrl/applications/$uuid/receipt") {
+        client.get("$baseUrl/applications/${uuid}/payment-info") {
             bearer(token)
         }.body()
 

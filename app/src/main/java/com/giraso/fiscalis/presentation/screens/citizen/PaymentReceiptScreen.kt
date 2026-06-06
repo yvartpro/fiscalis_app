@@ -81,10 +81,10 @@ fun PaymentReceiptScreen(uuid: String, viewModel: CitizenViewModel, onClose: () 
             }
             data != null -> {
                 val payload = data!!
-                Text(payload.application.displayName, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Reference: ${payload.application.receipt}", style = MaterialTheme.typography.bodyMedium)
                 
-                payload.invoice?.paymentRequest?.let { invoice ->
+                payload.activeInvoice?.paymentRequest?.let { invoice ->
+                    Text(payload.application.displayName, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    
                     PaymentScreen(
                         application = payload.application,
                         status = paymentStatus ?: payload.application.status,
@@ -94,6 +94,8 @@ fun PaymentReceiptScreen(uuid: String, viewModel: CitizenViewModel, onClose: () 
                             context.startActivity(Intent(Intent.ACTION_VIEW, "lightning:$invoice".toUri()))
                         }
                     )
+                } ?: run {
+                    Text("Aucune information de paiement trouvée.", color = MaterialTheme.colorScheme.error)
                 }
             }
         }
