@@ -37,7 +37,11 @@ import com.giraso.fiscalis.domain.model.GovernmentDocument
 import com.giraso.fiscalis.presentation.CitizenViewModel
 
 @Composable
-fun DocumentsScreen(viewModel: CitizenViewModel, snackbar: SnackbarHostState) {
+fun DocumentsScreen(
+    viewModel: CitizenViewModel,
+    snackbar: SnackbarHostState,
+    onSubmitted: (String) -> Unit = {}
+) {
     val documentsState by viewModel.documentsState.collectAsState()
     val applicationState by viewModel.applicationState.collectAsState()
     var selected by remember { mutableStateOf<GovernmentDocument?>(null) }
@@ -48,7 +52,15 @@ fun DocumentsScreen(viewModel: CitizenViewModel, snackbar: SnackbarHostState) {
     }
 
     selected?.let { document ->
-        RequestScreen(document = document, viewModel = viewModel, onClose = { selected = null })
+        RequestScreen(
+            document = document,
+            viewModel = viewModel,
+            onClose = { selected = null },
+            onSubmitted = { uuid ->
+                selected = null
+                onSubmitted(uuid)
+            }
+        )
         return
     }
 

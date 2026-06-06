@@ -28,7 +28,7 @@ import com.giraso.fiscalis.presentation.CitizenViewModel
 import com.giraso.fiscalis.presentation.components.PrimaryButton
 
 @Composable
-fun ApplicationsScreen(viewModel: CitizenViewModel) {
+fun ApplicationsScreen(viewModel: CitizenViewModel, onOpenReceipt: (String) -> Unit = {}) {
     val applicationsState by viewModel.applicationsState.collectAsState()
     val context = LocalContext.current
 
@@ -40,6 +40,11 @@ fun ApplicationsScreen(viewModel: CitizenViewModel) {
             items(applicationsState.data.orEmpty()) { app ->
                 ApplicationCard(
                     application = app,
+                    onClick = {
+                        if (app.status.uppercase() == "PENDING_PAYMENT") {
+                            onOpenReceipt(app.uuid)
+                        }
+                    },
                     onDownload = {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(viewModel.downloadUrl(app.uuid))))
                     },
@@ -50,8 +55,8 @@ fun ApplicationsScreen(viewModel: CitizenViewModel) {
 }
 
 @Composable
-private fun ApplicationCard(application: CitizenApplication, onDownload: () -> Unit) {
-    Card(shape = RoundedCornerShape(8.dp)) {
+private fun ApplicationCard(application: CitizenApplication, onClick: () -> Unit = {}, onDownload: () -> Unit) {
+    Card(shape = RoundedCornerShape(8.dp), onClick = onClick) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {

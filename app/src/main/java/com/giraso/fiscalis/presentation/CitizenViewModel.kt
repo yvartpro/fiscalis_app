@@ -36,6 +36,9 @@ class CitizenViewModel(
     private val _applicationsState = MutableStateFlow(UiState<List<CitizenApplication>>())
     val applicationsState: StateFlow<UiState<List<CitizenApplication>>> = _applicationsState
 
+    private val _receiptState = MutableStateFlow(UiState<CreateApplicationPayload>())
+    val receiptState: StateFlow<UiState<CreateApplicationPayload>> = _receiptState
+
     private val _paymentStatus = MutableStateFlow<String?>(null)
     val paymentStatus: StateFlow<String?> = _paymentStatus
 
@@ -67,7 +70,24 @@ class CitizenViewModel(
         launchApi(_documentsState) { repository.documents() }
     }
 
+    fun resetApplicationState() {
+        _applicationState.value = UiState()
+        _receiptState.value = UiState()
+        _paymentStatus.value = null
+        paymentPoll?.cancel()
+    }
+
+    fun loadReceipt(uuid: String) {
+        launchApi(_receiptState, onSuccess = { payload ->
+            payload?.let {
+                _paymentStatus.value = it.application.status
+                if (it.application.status == "pending_payment") startPaymentPolling(it.application.uuid)
+            }
+        }) { repository.getReceipt(uuid) }
+    }
+
     fun submitApplication(document: GovernmentDocument, values: Map<String, String>) {
+        resetApplicationState()
         val formData = buildJsonObject {
             document.formFields.forEach { field ->
                 val key = field.key

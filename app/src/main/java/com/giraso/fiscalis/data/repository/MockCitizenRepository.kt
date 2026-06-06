@@ -78,6 +78,19 @@ class MockCitizenRepository(
         return ok(payload, "Demande mock creee")
     }
 
+    override suspend fun getReceipt(uuid: String): Result<ApiResponse<CreateApplicationPayload>> {
+        delay(MOCK_DELAY_MS)
+        val app = applications.find { it.uuid == uuid } ?: return Result.failure(Exception("Not found"))
+        val payload = CreateApplicationPayload(
+            application = app,
+            invoice = ApplicationPayment(
+                paymentRequest = sampleInvoice(3000),
+                amountSats = app.amountSats ?: 0,
+            )
+        )
+        return ok(payload)
+    }
+
     override suspend fun paymentStatus(uuid: String): Result<ApiResponse<PaymentStatusPayload>> {
         delay(MOCK_DELAY_MS)
         val checks = paymentChecks.getOrDefault(uuid, 0) + 1

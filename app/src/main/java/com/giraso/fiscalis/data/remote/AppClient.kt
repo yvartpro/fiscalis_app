@@ -56,6 +56,11 @@ class AppClient(private val client: HttpClient, private val baseUrl: String) {
             bearer(token)
         }.body()
 
+    suspend fun getReceipt(token: String?, uuid: String): ApiResponse<CreateApplicationPayload> =
+        client.get("$baseUrl/applications/$uuid/receipt") {
+            bearer(token)
+        }.body()
+
     suspend fun userApplications(token: String?): ApiResponse<UserApplicationsPayload> {
         val resp = client.get("$baseUrl/applications") {
             bearer(token)

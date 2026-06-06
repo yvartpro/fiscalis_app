@@ -22,6 +22,7 @@ interface CitizenRepository {
     suspend fun login(phone: String, password: String): Result<ApiResponse<AuthPayload>>
     suspend fun documents(): Result<ApiResponse<List<GovernmentDocument>>>
     suspend fun createApplication(serviceCode: String, formData: JsonObject): Result<ApiResponse<CreateApplicationPayload>>
+    suspend fun getReceipt(uuid: String): Result<ApiResponse<CreateApplicationPayload>>
     suspend fun paymentStatus(uuid: String): Result<ApiResponse<PaymentStatusPayload>>
     suspend fun userApplications(): Result<ApiResponse<List<CitizenApplication>>>
     fun downloadUrl(uuid: String): String
@@ -65,6 +66,9 @@ class CitizenRepositoryImpl(
         Logger.d("CitizenRepo", "createApplication: $serviceCode")
         return safeApiCall { appClient.createApplication(tokenStore.token(), CreateApplicationRequest(serviceCode, formData)) }
     }
+
+    override suspend fun getReceipt(uuid: String): Result<ApiResponse<CreateApplicationPayload>> =
+        safeApiCall { appClient.getReceipt(tokenStore.token(), uuid) }
 
     override suspend fun paymentStatus(uuid: String): Result<ApiResponse<PaymentStatusPayload>> =
         safeApiCall { appClient.paymentStatus(tokenStore.token(), uuid) }

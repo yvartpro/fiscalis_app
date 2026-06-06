@@ -30,6 +30,7 @@ import com.giraso.fiscalis.presentation.screens.citizen.ApplicationsScreen
 import com.giraso.fiscalis.presentation.screens.citizen.AuthScreen
 import com.giraso.fiscalis.presentation.screens.citizen.CitizenTab
 import com.giraso.fiscalis.presentation.screens.citizen.DocumentsScreen
+import com.giraso.fiscalis.presentation.screens.citizen.PaymentReceiptScreen
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,6 +45,8 @@ fun CitizenAppScreen(viewModel: CitizenViewModel = koinViewModel()) {
     }
 
     var tab by remember { mutableStateOf(CitizenTab.Documents) }
+    var selectedReceiptUuid by remember { mutableStateOf<String?>(null) }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -83,8 +86,25 @@ fun CitizenAppScreen(viewModel: CitizenViewModel = koinViewModel()) {
             }
 
             when (tab) {
-                CitizenTab.Documents -> DocumentsScreen(viewModel, snackbar)
-                CitizenTab.Applications -> ApplicationsScreen(viewModel)
+                CitizenTab.Documents -> DocumentsScreen(
+                    viewModel = viewModel,
+                    snackbar = snackbar,
+                    onSubmitted = { uuid ->
+                        selectedReceiptUuid = uuid
+                        tab = CitizenTab.Receipt
+                    }
+                )
+                CitizenTab.Applications -> ApplicationsScreen(viewModel, onOpenReceipt = { uuid ->
+                    selectedReceiptUuid = uuid
+                    tab = CitizenTab.Receipt
+                })
+                CitizenTab.Receipt -> selectedReceiptUuid?.let { uuid ->
+                    PaymentReceiptScreen(uuid = uuid, viewModel = viewModel, onClose = {
+                        viewModel.resetApplicationState()
+                        tab = CitizenTab.Applications
+                        selectedReceiptUuid = null
+                    })
+                }
             }
         }
     }

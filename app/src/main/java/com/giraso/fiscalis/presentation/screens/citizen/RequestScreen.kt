@@ -28,23 +28,29 @@ import com.giraso.fiscalis.presentation.components.TextInput
 import androidx.core.net.toUri
 
 @Composable
-fun RequestScreen(document: GovernmentDocument, viewModel: CitizenViewModel, onClose: () -> Unit) {
+fun RequestScreen(
+    document: GovernmentDocument,
+    viewModel: CitizenViewModel,
+    onClose: () -> Unit,
+    onSubmitted: (String) -> Unit = {}
+) {
     val applicationState by viewModel.applicationState.collectAsState()
-    val paymentStatus by viewModel.paymentStatus.collectAsState()
     val fieldValues = remember(document.code) { mutableStateMapOf<String, String>() }
-    val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
 
-    androidx.compose.runtime.LaunchedEffect(paymentStatus) {
-        if (paymentStatus?.uppercase() == "PAID") {
-            kotlinx.coroutines.delay(2000)
-            onClose()
+    val handleClose = {
+        viewModel.resetApplicationState()
+        onClose()
+    }
+
+    androidx.compose.runtime.LaunchedEffect(applicationState.data) {
+        applicationState.data?.let {
+            onSubmitted(it.application.uuid)
         }
     }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            TextButton(onClick = onClose) { Text("Retour aux documents") }
+            TextButton(onClick = handleClose) { Text("Retour aux documents") }
             Text(document.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text("${document.sats} BIF", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
@@ -75,7 +81,7 @@ fun RequestScreen(document: GovernmentDocument, viewModel: CitizenViewModel, onC
             }
         }
 
-        applicationState.data?.takeIf { it.invoice?.paymentRequest?.isNotBlank() == true }?.let { payload ->
+        /* applicationState.data?.takeIf { it.invoice?.paymentRequest?.isNotBlank() == true }?.let { payload ->
             item {
                 PaymentScreen(
                     application = payload.application,
@@ -88,6 +94,6 @@ fun RequestScreen(document: GovernmentDocument, viewModel: CitizenViewModel, onC
                     },
                 )
             }
-        }
+        } */
     }
 }
